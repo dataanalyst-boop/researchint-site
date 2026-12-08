@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barang Proyek Booth (Fase Urgent) · Intinya Kanban · Prototipe</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;height:100vh;overflow:hidden;font:13.6px/1.45 Satoshi,"Segoe UI",sans-serif;background:#F1F5F9;color:#0F172A}
+button,input,select,textarea{font:inherit}
+a{color:#2563EB}
+/* sidebar */
+.side{width:240px;background:#000;color:#DEE4EE;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:10px 18px 8px 22px}.logo img{height:62px;display:block}
+.find{margin:6px 12px 10px;height:34px;border:1px solid #374151;border-radius:6px;background:#111827;display:flex;align-items:center;padding:0 10px;color:#6B7280;font-size:13px}
+.nav{flex:1;overflow-y:auto;padding:0 8px 16px}
+.sec{font-size:11px;font-weight:700;letter-spacing:.06em;color:#CBD5E1;margin:18px 12px 6px;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.sec .new{font-size:9.5px;background:#2563EB;color:#fff;padding:1px 6px;border-radius:999px}
+.it{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:6px;color:#F1F5F9;font-size:14.5px;font-weight:500;cursor:pointer}
+.it:hover{background:#1F2937}.it.on{background:#2B2F36;font-weight:600}
+.it.dim{color:#6B7280;cursor:default}.it.dim:hover{background:none}
+.it .c{margin-left:auto;background:#2563EB;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+/* shell */
+.shell{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:64px;background:#fff;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:14px;padding:0 24px;flex-shrink:0}
+.srch{margin:0 auto;width:520px;height:30px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC;display:flex;align-items:center;padding:0 12px;color:#94A3B8;font-size:13px}
+.proto{background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px}
+.top select{height:34px;border:1px solid #E2E8F0;border-radius:8px;font-weight:600;font-size:12.5px;padding:0 8px;background:#fff}
+.user{text-align:right;white-space:nowrap}.user b{display:block;font-size:13.5px}.user small{color:#64748B;font-size:11px}
+.main{flex:1;overflow-y:auto;padding:22px 24px 60px}
+.back{display:inline-flex;align-items:center;gap:4px;margin:0 0 10px;padding:6px 12px 6px 10px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#334155;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.back:hover{background:#F8FAFC;color:#1D4ED8;border-color:#BFDBFE}
+.mrd{margin-top:14px;padding:14px;border:1px dashed #F59E0B;border-radius:10px;background:#FFFBEB}.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border:1px solid #E2E8F0;border-bottom:0;border-radius:10px 10px 0 0;background:#F8FAFC}
+.fbar .inp{width:auto;height:34px}.fbar select.inp{max-width:230px}.fsearch{flex:1 1 220px;max-width:320px}.fsearch .inp{width:100%;padding-left:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Ccircle cx='6' cy='6' r='4.5'/%3E%3Cpath d='m9.5 9.5 3 3'/%3E%3C/svg%3E") no-repeat 10px center}
+.fbar .bulk{display:flex;gap:6px;align-items:center;padding-left:10px;border-left:1px solid #E2E8F0}
+.tscroll{max-height:560px;overflow:auto;border:1px solid #E2E8F0;border-radius:0 0 10px 10px}
+.tscroll table.dt thead th{position:sticky;top:0;z-index:1;background:#F1F5F9;box-shadow:0 1px 0 #E2E8F0}
+table.dt td.bn{white-space:nowrap;font-weight:600;color:#1E3A8A}table.dt td{padding-top:8px;padding-bottom:8px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px dashed #CBD5E1;border-radius:10px}.addrow .inp{width:auto}.addrow #addN{flex:1 1 200px}
+@media (max-width:760px){.fsearch{max-width:none;flex-basis:100%}.fbar select.inp{flex:1}.fbar .bulk{border:0;padding:0;flex-basis:100%}.tscroll{max-height:none}}
+h2.sh{font-size:15px;margin:20px 0 10px;color:#0F172A}
+.mrf{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:end;margin-top:12px}.mrf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#334155}.mrf .inp{width:100%}
+@media (max-width:760px){.mrf{grid-template-columns:1fr}}
+.mrd .kc{background:#fff}.mrd>.h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.bar{height:8px;border-radius:99px;background:#E2E8F0;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:#2563EB;border-radius:99px}
+.crumb{font-size:12.5px;color:#64748B;margin-bottom:6px}
+.head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.head h1{font-size:22px;margin:0;font-weight:700}.head p{margin:2px 0 0;color:#64748B;font-size:13px}
+.head .r{margin-left:auto;display:flex;gap:8px}
+/* ui */
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:16px}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #E2E8F0}
+.ch h3{margin:0;font-size:15px}.ch p{margin:0;color:#64748B;font-size:12.5px}.ch .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.cb{padding:14px 16px}
+.btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.p{background:#2563EB;border-color:#2563EB;color:#fff}.btn.g{background:#16A34A;border-color:#16A34A;color:#fff}.btn.d{color:#DC2626;border-color:#FCA5A5}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse}
+th{background:#F8FAFC;text-transform:uppercase;font-size:10.5px;letter-spacing:.07em;color:#334155;text-align:left;padding:8px 12px;border-bottom:1px solid #E2E8F0;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #EEF2F6;vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:#F8FAFC}
+td.n,th.n{text-align:right}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{background:#DCFCE7;color:#15803D}.no{background:#FEE2E2;color:#DC2626}.wait{background:#FEF3C7;color:#B45309}.info{background:#DBEAFE;color:#1D4ED8}.grey{background:#F1F5F9;color:#64748B}
+.kat{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.kE{background:#EDE9FE;color:#6D28D9}.kD{background:#FCE7F3;color:#BE185D}
+.inp{height:32px;border:1px solid #CBD5E1;border-radius:8px;padding:0 10px;background:#fff;width:100%}
+.inp.q{width:72px;text-align:right}
+label.f{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px;cursor:pointer}
+.kpi .t{text-transform:uppercase;font-size:10.5px;font-weight:700;letter-spacing:.07em}.kpi .v{font-size:26px;font-weight:700;margin:6px 0 2px}.kpi small{color:#64748B}
+.note{border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:block;overflow:hidden}.note .btn{float:right;margin:-3px 0 -3px 10px}
+.note.i{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A}.note.w{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F}.note.s{background:#F0FDF4;border:1px solid #BBF7D0;color:#14532D}.note.e{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
+.muted{color:#64748B}.small{font-size:12px}
+/* stepper */
+.steps{display:flex;padding:18px 10px 14px;overflow-x:auto}
+.st{flex:1;min-width:110px;text-align:center;position:relative;font-size:12.5px}
+.st::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:3px;background:#E2E8F0;z-index:0}
+.st:first-child::before{display:none}
+.st.done::before,.st.now::before{background:#16A34A}
+.st .d{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;background:#fff;border:2px solid #CBD5E1;color:#94A3B8}
+.st.done .d{background:#16A34A;border-color:#16A34A;color:#fff}
+.st.now .d{border-color:#2563EB;color:#2563EB;box-shadow:0 0 0 4px #DBEAFE}
+.st b{display:block;font-weight:600}.st.todo b{color:#94A3B8;font-weight:500}
+.st small{display:block;color:#64748B;font-size:11px}
+.later{display:flex;align-items:center;gap:8px;margin:0 16px 14px;padding:8px 12px;border:1px dashed #CBD5E1;border-radius:8px;color:#64748B;font-size:12px;background:#F8FAFC}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:6px;border-radius:3px;background:#E2E8F0}.dots i.d{background:#16A34A}.dots i.n{background:#2563EB}
+.tabs{display:flex;flex-wrap:wrap;gap:4px 22px;padding:0 16px;border-bottom:1px solid #E2E8F0}
+.tabs span{padding:12px 2px 11px;color:#64748B;font-size:14px;font-weight:500;border-bottom:2px solid transparent;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tabs span.on{color:#1D4ED8;border-bottom-color:#2563EB;font-weight:600}
+.tabs span b{font-size:11px;background:#F1F5F9;color:#475569;border-radius:999px;padding:0 7px}
+tr.xp>td{background:#F8FAFC;padding:6px 16px 12px}table.sub{width:100%;background:#fff;border:1px solid #E2E8F0;border-radius:8px}table.sub th,table.sub td{padding:7px 10px;font-size:13px}
+.tabs em{font-style:normal;font-size:11px;background:#EF4444;color:#fff;border-radius:999px;padding:0 6px;font-weight:700}
+.bq{display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px}
+.bq b{flex:1;font-size:13px}.bq small{display:block;color:#64748B;font-weight:400;font-size:11.5px}
+.bq .q{display:flex;align-items:center;gap:6px}.bq .q span{width:26px;text-align:center;font-weight:700}
+.bq button{width:28px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;cursor:pointer;font-weight:700}
+.kc{border:1px solid #E2E8F0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.kc .h{display:flex;align-items:center;gap:8px}
+.bar{height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#16A34A}
+.seg{display:inline-flex;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden}
+.seg button{white-space:nowrap;border:0;background:#fff;height:28px;padding:0 10px;font-size:12px;font-weight:600;cursor:pointer;color:#475569}
+.seg button+button{border-left:1px solid #CBD5E1}
+.seg button.y{background:#16A34A;color:#fff}.seg button.x{background:#DC2626;color:#fff}
+tr.bth td{background:#EEF2FF;color:#1E3A8A;font-weight:700;font-size:13px;padding:9px 12px;border-top:2px solid #C7D2FE}tr.bth span{font-weight:500;color:#64748B;font-size:12px;margin-left:8px}
+
+.dv{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:600;line-height:1.35;max-width:220px}
+tr.grp td{background:#F8FAFC;font-weight:700;font-size:12px;padding:6px 12px}
+/* ceklis kartu */
+.ckpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chipb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;cursor:pointer;text-align:left}
+.chipb b{font-size:13px}.chipb small{font-size:11px;color:#64748B}
+.chipb.on{border-color:#2563EB;background:#EFF6FF;box-shadow:0 0 0 2px #BFDBFE}.chipb.on b{color:#1D4ED8}
+.cktop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.cks{border:1px solid #E2E8F0;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.cksh{display:grid;grid-template-columns:1fr auto 140px 16px;gap:12px;align-items:center;padding:11px 14px;background:#EEF2FF;cursor:pointer;user-select:none}
+.cksh b{color:#1E3A8A}.cksh .chev{color:#64748B}
+.ck{display:grid;grid-template-columns:1fr 130px 70px 280px;gap:8px 16px;align-items:center;padding:10px 14px;border-top:1px solid #EEF2F6}
+.ck.bad{background:#FEF2F2}
+.ckn{font-weight:500}.ckq{text-align:right;font-weight:600}.mob{display:none}.ckb{justify-content:flex-end}
+.ckhd{display:grid;grid-template-columns:1fr 130px 70px 280px;gap:16px;padding:8px 15px;text-transform:uppercase;font-size:10.5px;font-weight:700;letter-spacing:.07em;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;margin-bottom:10px}
+.ckb{display:flex;gap:6px}
+.cb1{height:34px;padding:0 14px;border:1px solid #CBD5E1;background:#fff;border-radius:8px;font-weight:600;cursor:pointer;color:#475569;white-space:nowrap}
+.cb1.y{background:#16A34A;border-color:#16A34A;color:#fff}.cb1.x{background:#DC2626;border-color:#DC2626;color:#fff}
+.ckc{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.ckbar{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2E8F0;padding:10px 12px;gap:10px;align-items:center;z-index:15;box-shadow:0 -4px 12px rgba(15,23,42,.06)}
+.menu-btn{display:none}
+/* ===== HP (layar sempit) ===== */
+@media (max-width:760px){
+  body{display:block;height:auto;overflow:auto}
+  .side{display:none;position:fixed;top:0;left:0;bottom:0;z-index:30;height:100vh}
+  body.menu .side{display:flex}
+  body.menu .shell::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  .top{height:auto;padding:10px 12px;gap:8px;position:sticky;top:0;z-index:10}
+  .srch,.user,.proto{display:none}
+  .menu-btn{display:inline-flex}.top select{flex:1;min-width:0}
+  .main{padding:14px 12px 96px;overflow:visible}
+  .head{flex-wrap:wrap;gap:8px}.head h1{font-size:18px}.head .r{margin-left:0}
+  .grid.g2,.grid.g3,.grid.g4{grid-template-columns:1fr}.grid.g5{grid-template-columns:1fr 1fr}
+  .st{min-width:86px}.later{display:none}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:0 12px}.tabs span{white-space:nowrap}
+  .cb{padding:12px;overflow-x:auto}
+  table{min-width:640px}
+  .cksh{grid-template-columns:1fr auto 16px}.cksh .bar{grid-column:1/-1;order:4}
+  .ck{grid-template-columns:auto 1fr;padding:12px;gap:6px 10px}.ckn{grid-column:1/-1}.ckq{text-align:left;font-weight:500;color:#64748B;font-size:12.5px}.mob{display:inline}.ckb{grid-column:1/-1}.ckhd{display:none}
+  .ckb .cb1{flex:1;height:46px;font-size:15px}
+  .ckc{flex-wrap:wrap}.ckc .inp{height:40px;flex:1 1 100%}.ckc .btn{height:40px!important;flex:1}
+  .cktop .seg{margin-left:0!important;width:100%;display:flex}.cktop .seg button{flex:1;height:36px}
+  .dsk{display:none}.ckbar{display:flex}
+  .ckpick{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:0 -12px 12px;padding-left:12px;padding-right:12px}.ckpick>span{display:none}.chipb{flex-shrink:0}
+}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.hist li{margin-bottom:6px}.hist small{color:#64748B}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><img src="data:image/png;base64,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" alt="Intinya Group"></div>
+  <div class="find">Cari menu...</div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+<div class="shell">
+  <header class="top">
+    <button class="btn sm menu-btn" onclick="document.body.classList.toggle('menu')">☰ Menu</button>
+    <div class="srch">Cari task, notulen meeting, workspace, pekerjaan proyek...</div>
+    <span class="proto">PROTOTIPE · data contoh</span>
+    <select id="role" title="Lihat sebagai">
+      <option value="pic">Lihat sebagai: PIC Project</option>
+      <option value="wrh">Lihat sebagai: WRH (Gudang)</option>
+      <option value="pur">Lihat sebagai: PUR (Pembelian)</option>
+      <option value="kepala">Lihat sebagai: Kepala Tim Project</option>
+      <option value="bod">Lihat sebagai: BOD (lihat saja)</option>
+      <option value="admin">Lihat sebagai: Super Admin</option>
+    </select>
+    <div class="user"><b id="meN"></b><small id="meP"></small></div>
+  </header>
+  <main class="main" id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+/* ================= DATA DASAR ================= */
+const ROLES = {
+  pic:{n:'Rizky Pratama', p:'PIC Project'}, wrh:{n:'Aldi', p:'WRH (Gudang)'}, pur:{n:'Sinta Maharani', p:'PUR (Pembelian)'},
+  kepala:{n:'Andra Wijaya', p:'Kepala Tim Project'}, bod:{n:'BOD', p:'Hanya lihat'}, admin:{n:'Super Admin', p:'Akses penuh'}
+};
+const KAT = ['Elektronik','Dekorasi'];
+const KC = {Elektronik:'kE', Dekorasi:'kD'};
+// Pengiriman: Elektronik perlu acc PUR; Dekorasi perlu acc Project.
+const ACC = {Elektronik:'pur', Dekorasi:'kepala'};
+const ACCN = {pur:'PUR', kepala:'Project'};
+const LINK_GAMBAR = 'https://drive.google.com/drive/folders/1bZM77tmrHbJGqCAshRDRNXFrZXypnD2x';
+const LINK_CEKLIS = 'https://drive.google.com/drive/folders/1xYRw_X4-MxZQZCIdnVe0JWWdxS4DVG-S';
+const STEPS = [
+  ['Kebutuhan Barang','PIC'], ['Cek Stok & MR','WRH'], ['Pembelian','PUR'], ['Pengiriman','WRH + acc'], ['Pemasangan & Ceklis','PIC'], ['Serah Terima','PIC']
+];
+// Template barang per jenis booth. Sumber: spreadsheet "Checklist barang Opening Store" (sheet MEDAN FAIR). E=Elektronik D=Dekorasi. *n = jumlah per booth.
+const BOOTH = {
+  photobox:{n:'Studio Photobox', per:'per studio', t:
+    'E:CPU Photobox;E:Kabel power CPU;E:Kabel LAN;E:Monitor 24";E:Kabel power monitor;E:Set keyboard & mouse;E:Kabel touchscreen;E:Kabel type-C to USB;E:Converter HDMI to USB (video capture);E:Memory kamera;E:Kamera Canon RP;E:Lensa kamera Canon R50;E:Baterai dummy kit Canon RP;E:Kabel mini HDMI;E:Lampu flash + adaptor + hotshoe;E:Kabel HDMI;E:Mini dehum;E:Baut kamera;D:Rak sudut / laundry bag;D:Step stool;D:Gorden;D:Bracket gorden*2;D:Rail gorden;D:Sticker don\'t touch kamera'},
+  studiopro:{n:'Studio Pro', per:'per studio', t:
+    'E:CPU Photobox;E:Kabel power CPU;E:Kabel LAN;E:TV 43" & remote;E:Kabel HDMI 3M;E:Set keyboard & mouse;E:Kamera & lensa Canon RP;E:Baterai dummy kit Canon RP;E:Kabel type-C;E:Kabel mini HDMI;E:Converter HDMI to USB (video capture);E:SD card 16 GB;E:Remote kamera studio pro*2;E:Lampu coolbox & kabel power*2;E:Stop kontak 6 lubang;E:Tower fan / air cooler;E:Bracket TV;E:Sandbag / pemberat;E:Tripod kamera;E:Softbox*2;E:Tripod softbox*2;D:Bracket background paper;D:Background abu-abu;D:Background putih;D:Background pink;D:Rak sudut / laundry bag;D:Bangku studio pro besar;D:Bangku studio pro kecil;D:Gorden hijau putih;D:Bracket gorden;D:Rail gorden;D:Akrilik studio;D:Foto wall of frame studio'},
+  wide:{n:'Studio Wide Angle', per:'per studio', t:
+    'E:CPU Photobox;E:Kabel power CPU;E:Kabel LAN;E:Monitor 24";E:Kabel power monitor;E:Set keyboard & mouse;E:Kabel touchscreen;E:Body kamera Canon RP;E:Lensa Artisan wide;E:Baterai dummy kit Canon RP;E:Kabel type-C kamera;E:SanDisk memory;E:Webcam;E:Kabel HDMI;E:Baut kamera;D:Rak sudut / laundry bag;D:Foto wall of frame wide angle;D:Sticker don\'t touch kamera'},
+  high:{n:'High Angle', per:'per studio', t:
+    'E:CPU mini;E:Kabel power CPU;E:Kabel LAN;E:Monitor 14";E:Keyboard mini;E:Kamera Canon RP;E:Lensa RF-S 10-18 mm;E:Baterai dummy kit Canon RP;E:Kabel type-C;E:SanDisk memory;E:Macropad & kabel;E:Tombol high angle;E:Webcam;E:Stop kontak Bardi;E:Baut kamera;E:Magic arm / bracket high;E:Braket besi;D:Foto wall of frame high angle'},
+  server:{n:'Area Server & Luar Booth', per:'per store', t:
+    'E:CPU server*2;E:Monitor 27"*2;E:Keyboard & mouse wireless*2;E:Printer DE100*2;E:Modem;E:Router TP-Link*2;E:LAN hub 8 port*2;E:Baterai backup UPS*2;E:CCTV indoor*14;E:DVR 16 port;E:Harddisk CCTV;E:Tablet + adaptor*25;E:Amplifier;E:Speaker plafon*8;E:Paket tinta DE100*10;E:Paper roll*20;E:Plastik 4R*50;E:Paper cutter;D:Alat kebersihan (sapu, pengki, pel);D:Tangga;D:Loker;D:Rak penyimpanan;D:Tabung APAR;D:Tempat sampah*2;E:Bracket tablet*25;D:Banner*2;D:Tripod banner*2;D:Akrilik A3*3;D:Sticker cashless*5;D:Sticker step by step*2;D:Foto wall of frame all foto;D:Aksesoris bandana*100'}
+};
+// Booth THEMATIC: nama subfolder di Drive "005. FORM CEKLIST OPENING" (dilihat dari screenshot PO 7 Des 2026).
+// base = tipe kamera. pasti=0 bila tipe belum terlihat dari nama folder (sementara dianggap High Angle, perlu konfirmasi).
+// Elektronik ikut template tipe kamera; Dekorasi per tema masih penanda sampai isi ceklis tiap folder dibaca.
+const THEMES = [['002','Train Vintage','high',0],['003','MRT','wide',1],['004','Van','wide',1],['005','Cinema','wide',1],['006','Pink Hotel','high',0],['007','Supermarket','high',0],['008','Phone Box','high',0],['009','Curtain Room','high',1],['010','LED High Angle','high',1],['011','Elevator White','high',0],['012','Elevator Pink','high',0],['013','Phone Box Pink','high',0],['014','School','high',0],['016','Elevator Vintage','high',0]];
+Object.keys(BOOTH).forEach((k) => { BOOTH[k].grp = 'reguler'; });
+THEMES.forEach(([no, n, base, pasti]) => {
+  const el = BOOTH[base].t.split(';').filter((x) => x[0] === 'E').join(';');
+  BOOTH['t' + no] = { n:'Thematic ' + n, grp:'thematic', no, base, pasti, per:'per booth',
+    t: el + ';D:Dekorasi & properti tema ' + n + ' (sesuai ceklis folder ' + no + ');D:Foto wall of frame ' + n + ';D:Aksesoris tema ' + n };
+});
+function boothSub(b) { const x = BOOTH[b]; return x.grp === 'thematic' ? 'folder ' + x.no + ' · ' + BOOTH[x.base].n + (x.pasti ? '' : ' (tipe?)') : x.per; }
+function boothPicker(bs, a) {
+  const box = (b) => `<div class="bq" style="padding:8px 10px;${bs[b] ? 'border-color:#93C5FD;background:#EFF6FF' : ''}"><b style="font-size:12.5px">${esc(BOOTH[b].n.replace('Thematic ', ''))}<small>${esc(boothSub(b))}</small></b>
+    <div class="q"><button data-a="${a}" data-b="${b}" data-d="-1">−</button><span>${bs[b] || 0}</span><button data-a="${a}" data-b="${b}" data-d="1">+</button></div></div>`;
+  return [['reguler', 'Booth reguler'], ['thematic', 'Booth thematic <span class="muted" style="font-weight:500">· dari folder 005. FORM CEKLIST OPENING</span>']].map(([g, t]) =>
+    `<div class="small" style="font-weight:700;margin:10px 0 6px">${t}</div><div class="grid g5">${Object.keys(BOOTH).filter((b) => BOOTH[b].grp === g).map(box).join('')}</div>`).join('');
+}
+const KMAP = {E:'Elektronik', D:'Dekorasi'};
+function tplOf(b) {
+  return BOOTH[b].t.split(';').map((x) => { const k = x[0], r = x.slice(2).split('*'); return { kat:KMAP[k], n:r[0], q:+(r[1] || 1) }; });
+}
+// Stok gudang Aldi (contoh, dihitung dari nama barang supaya tetap sama tiap kali dibuka)
+function stokGudang(n) { let h = 7; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 9973; return h % 5 === 0 ? 0 : (h % 18) + 2; }
+
+/* ================= STATE ================= */
+let seq = 100, fpbSeq = 916, sjSeq = 552;
+const S = { role:'pic', view:'list', pid:null, tab:null, form:null, add:{} };
+const hari = (d) => new Date(d).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' });
+const now = () => new Date().toLocaleString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+
+function buatItems(booths) {
+  const out = [];
+  Object.keys(BOOTH).forEach((b) => {
+    const jml = booths[b] || 0; if (!jml) return;
+    tplOf(b).forEach((t) => out.push({ id:'i' + (++seq), b, kat:t.kat, n:t.n, q:t.q * jml, stok:null, datang:0, cek:null, cat:'' }));
+  });
+  return out;
+}
+function proj(o) {
+  const p = Object.assign({ sent:false, sentAt:null, wrhDone:false, fpbs:[], ship:[], done:false, hist:[] }, o);
+  p.items = buatItems(p.booths);
+  return p;
+}
+const P = [];
+// A. Baru dikirim ke WRH, Aldi belum cek stok
+(() => { const p = proj({ id:'PRJ-2412', nama:'Opening Selfie Time Medan Fair 2', store:'Plaza Medan Fair', brand:'Selfie Time', opening:'2026-12-22', gambar:LINK_GAMBAR, booths:{photobox:2, wide:3, t010:2, server:1} });
+  p.sent = true; p.sentAt = '7 Des 09.12';
+  p.hist = [['5 Des 10.02','Rizky Pratama','Proyek dibuat, kebutuhan disusun dari template 4 jenis booth'],['7 Des 09.12','Rizky Pratama','Daftar kebutuhan dikirim ke WRH (Aldi)']];
+  P.push(p); })();
+// F. Contoh kecil untuk dicoba: penambahan 1 Photobox, hanya 6 barang, sudah dikirim ke WRH
+(() => { const p = proj({ id:'PRJ-2418', nama:'Penambahan Photobox · Mall Kelapa Gading', store:'Mall Kelapa Gading', brand:'Selfie Time', opening:'2026-12-16', gambar:LINK_GAMBAR, booths:{} });
+  p.booths = { photobox:1 };
+  [['Elektronik','CPU Photobox',1],['Elektronik','Monitor 24"',1],['Elektronik','Printer DE100',1],['Elektronik','Paper roll',2],['Dekorasi','Gorden photobox',1],['Dekorasi','Akrilik A3',2]]
+    .forEach(([kat, n, q]) => p.items.push({ id:'i' + (++seq), b:'photobox', kat, n, q, stok:null, datang:0, cek:null, cat:'' }));
+  p.sent = true; p.sentAt = '8 Des 08.30';
+  p.hist = [['7 Des 16.20','Rizky Pratama','Proyek dibuat (penambahan 1 booth Photobox)'],['8 Des 08.30','Rizky Pratama','Daftar kebutuhan (6 barang) dikirim ke WRH (Aldi)']];
+  P.push(p); })();
+// B. Thematic: Elektronik dari stok (menunggu acc PUR), Dekorasi lewat MR
+(() => { const p = proj({ id:'PRJ-2409', nama:'Booth Thematic Natal · Summarecon Mall Bekasi', store:'Summarecon Mall Bekasi', brand:'Selfie Time', opening:'2026-12-15', gambar:LINK_GAMBAR, booths:{t009:2, t012:2} });
+  p.sent = true; p.sentAt = '1 Des 14.20'; p.wrhDone = true;
+  p.items.forEach((i) => { i.stok = i.kat === 'Dekorasi' ? 0 : i.q; });
+  const dek = p.items.filter((i) => i.kat === 'Dekorasi');
+  p.fpbs.push({ no:'MR-0913', kat:'Dekorasi', items:dek.map((i) => ({ id:i.id, q:i.q })), st:'PO dibuat', po:'PO-2026-1188', tgl:'2 Des' });
+  p.ship.push({ no:'SJ-0551', kat:'Elektronik', st:'Menunggu acc', tgl:'6 Des' });
+  p.hist = [['30 Nov 11.00','Rizky Pratama','Proyek dibuat'],['1 Des 14.20','Rizky Pratama','Daftar kebutuhan dikirim ke WRH'],['2 Des 09.30','Aldi','Cek stok selesai: Elektronik dari stok, Dekorasi diajukan MR-0913'],['3 Des 10.15','Sinta Maharani','PO-2026-1188 dibuat untuk MR-0913'],['6 Des 16.05','Aldi','Pengiriman Elektronik diajukan, menunggu acc PUR']];
+  P.push(p); })();
+// E. WRH sudah cek stok, 2 MR menunggu PO di PUR
+(() => { const p = proj({ id:'PRJ-2410', nama:'Opening Selfie Time Pakuwon Mall Jogja', store:'Pakuwon Mall Jogja', brand:'Selfie Time', opening:'2026-12-28', gambar:LINK_GAMBAR, booths:{photobox:1, high:2, server:1} });
+  p.sent = true; p.sentAt = '4 Des 10.40'; p.wrhDone = true;
+  p.items.forEach((i) => { i.stok = i.q; });
+  const kurang = { Elektronik:p.items.filter((i) => i.kat === 'Elektronik' && i.b === 'high').slice(0, 3), Dekorasi:p.items.filter((i) => i.kat === 'Dekorasi').slice(0, 2) };
+  kurang.Elektronik.forEach((i, x) => { i.stok = x === 0 && i.q > 1 ? 1 : 0; }); kurang.Dekorasi.forEach((i) => { i.stok = 0; });
+  // Elektronik sudah dibuatkan MR; Dekorasi belum (menunggu WRH di menu Material Request)
+  p.fpbs.push({ no:'MR-0915', kat:'Elektronik', items:kurang.Elektronik.map((i) => ({ id:i.id, q:i.q - i.stok })), st:'Menunggu PO', tgl:'5 Des', butuh:'2026-12-23', cat:'CPU & tombol samakan dengan booth High Angle Medan Fair' });
+  p.hist = [['3 Des 13.10','Rizky Pratama','Proyek dibuat'],['4 Des 10.40','Rizky Pratama','Daftar kebutuhan dikirim ke WRH'],['5 Des 11.25','Aldi','Cek stok selesai'],['5 Des 11.40','Aldi','MR-0915 (Elektronik) dikirim ke PUR']];
+  P.push(p); })();
+// C. Thematic sudah terkirim semua, sedang pemasangan + ceklis
+(() => { const p = proj({ id:'PRJ-2405', nama:'Booth Thematic · Ciputra World Surabaya', store:'Ciputra World Surabaya', brand:'Selfie Time', opening:'2026-12-09', gambar:LINK_GAMBAR, booths:{t009:3, photobox:1} });
+  p.sent = true; p.sentAt = '24 Nov'; p.wrhDone = true;
+  p.items.forEach((i) => { i.stok = i.q; });
+  KAT.forEach((k, x) => p.ship.push({ no:'SJ-054' + x, kat:k, st:'Dikirim', acc:k === 'Elektronik' ? 'Sinta Maharani' : 'Andra Wijaya', tgl:'2 Des' }));
+  p.items.forEach((i, x) => { if (x < 30) i.cek = 'ok'; });
+  const lensa = p.items.find((i) => i.n.startsWith('Lensa RF-S')); lensa.cek = 'no'; lensa.cat = '1 lensa tertukar: terpasang Canon R50, seharusnya RF-S 10-18 mm';
+  p.hist = [['24 Nov','Rizky Pratama','Daftar kebutuhan dikirim ke WRH'],['25 Nov','Aldi','Semua barang dari stok gudang'],['2 Des','Aldi','2 pengiriman dikirim (Elektronik, Dekorasi)'],['6 Des 15.30','Rizky Pratama','Ceklis pemasangan: 1 item tidak sesuai (lensa)']];
+  P.push(p); })();
+/* Riwayat 6 bulan terakhir (DATA CONTOH, dibuat acak tetap) untuk menu Analisa & Rencana Stok PUR.
+   Di sistem nyata diambil dari semua proyek & Material Request yang tercatat. */
+const HTODAY = new Date('2026-12-07');
+const HIST = (() => {
+  let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const hash = (t) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const keys = Object.keys(BOOTH).filter((k) => k !== 'server');
+  const malls = ['Grand Indonesia','Pakuwon Mall Surabaya','Mall Kelapa Gading','Tunjungan Plaza','Trans Studio Mall Bandung','Mall Bali Galeria','Living World Alam Sutera','AEON Mall BSD','Pondok Indah Mall','Sun Plaza Medan','Paris Van Java','Ciputra Mall Semarang','Mall Panakkukang','Senayan City','Lippo Mall Puri','Botani Square','Hartono Mall Jogja','Kota Kasablanka','Mal Ciputra Jakarta','Summarecon Mall Serpong','Gandaria City','Transmart Cempaka Putih'];
+  return malls.map((m, x) => {
+    const tgl = new Date(HTODAY - (6 + Math.floor(rnd() * 178)) * 864e5), booths = { server:1 };
+    const n = 1 + Math.floor(rnd() * 3); for (let j = 0; j < n; j++) { const k = keys[Math.floor(rnd() * keys.length)]; booths[k] = (booths[k] || 0) + 1 + Math.floor(rnd() * 2); }
+    const lines = [];
+    Object.keys(booths).forEach((b) => tplOf(b).forEach((t) => { const q = t.q * booths[b], pm = (hash(t.n) % 100) / 100;
+      const mr = rnd() < pm * 0.75 ? (rnd() < 0.55 ? q : Math.ceil(q / 2)) : 0; lines.push({ b, kat:t.kat, n:t.n, q, mr }); }));
+    return { id:'PRJ-23' + (10 + x), nama:'Opening Selfie Time ' + m, tgl, booths, lines };
+  });
+})();
+
+// D. Draf, PIC masih menyusun
+(() => { const p = proj({ id:'PRJ-2415', nama:'Opening Selfie Time Lippo Karawaci', store:'Supermal Karawaci', brand:'Selfie Time', opening:'2027-01-10', gambar:'', booths:{photobox:1, studiopro:1, wide:2, server:1} });
+  p.hist = [['7 Des 08.15','Rizky Pratama','Proyek dibuat, kebutuhan disusun dari template']];
+  P.unshift(p); })();
+
+/* ================= HITUNGAN ================= */
+const cur = () => P.find((p) => p.id === S.pid);
+const siap = (i) => (i.stok || 0) + (i.datang || 0) >= i.q;
+const katItems = (p, k) => p.items.filter((i) => i.kat === k);
+const katAda = (p) => KAT.filter((k) => katItems(p, k).length);
+const shipOf = (p, k) => p.ship.filter((s) => s.kat === k && s.st !== 'Ditolak').slice(-1)[0];
+const terkirim = (p, k) => (shipOf(p, k) || {}).st === 'Dikirim';
+// Barang yang harus dibeli tapi belum dibuatkan Material Request (dibuat WRH di menu Material Request)
+const kurangQ = (i) => i.stok == null ? 0 : Math.max(0, i.q - i.stok);
+const diMR = (p, i) => p.fpbs.some((f) => f.items.some((x) => x.id === i.id));
+const draftMR = (p, k) => p.wrhDone ? p.items.filter((i) => (!k || i.kat === k) && kurangQ(i) > 0 && !diMR(p, i)) : [];
+const butuhDef = (p) => new Date(new Date(p.opening) - 5 * 864e5).toISOString().slice(0, 10);
+function stepOf(p) {
+  if (!p.sent) return 0;
+  if (!p.wrhDone) return 1;
+  if (!p.items.every(siap)) return 2;
+  if (!katAda(p).every((k) => terkirim(p, k))) return 3;
+  if (!p.items.every((i) => i.cek === 'ok')) return 4;
+  if (!p.done) return 5;
+  return 6;
+}
+function statusOf(p) {
+  const s = stepOf(p);
+  if (s === 6) return ['Selesai', 'ok'];
+  if (s === 0) return ['Draf kebutuhan', 'grey'];
+  if (s === 1) return ['Menunggu cek stok WRH', 'wait'];
+  if (p.ship.some((x) => x.st === 'Menunggu acc')) return ['Menunggu acc kirim', 'wait'];
+  if (s === 2 && draftMR(p).length) return ['Menunggu WRH buat MR', 'wait'];
+  if (s === 2) return ['Menunggu barang MR', 'info'];
+  if (s === 3) return ['Siap dikirim', 'info'];
+  if (s === 4) return p.items.some((i) => i.cek === 'no') ? ['Ceklis: ada tidak sesuai', 'no'] : ['Pemasangan', 'info'];
+  return ['Siap serah terima', 'ok'];
+}
+function boothTxt(p) { return Object.keys(BOOTH).filter((b) => p.booths[b]).map((b) => BOOTH[b].n.replace('Studio ', '') + (b === 'server' ? '' : ' ×' + p.booths[b])).join(', '); }
+function tugas(role) {
+  if (role === 'admin' || role === 'bod') return ['pic','wrh','pur','kepala'].flatMap((r) => tugas(r).map(([p, m]) => [p, ROLES[r].p + ': ' + m]));
+  const t = [];
+  P.forEach((p) => {
+    const s = stepOf(p);
+    if (role === 'pic') { if (s === 0) t.push([p, 'Lengkapi & kirim kebutuhan ke WRH']); if (s === 4) t.push([p, 'Isi ceklis pemasangan']); if (s === 5) t.push([p, 'Serah terima']); }
+    if (role === 'wrh') {
+      if (s === 1) t.push([p, 'Cek stok']);
+      KAT.forEach((k) => { if (draftMR(p, k).length) t.push([p, 'Buat Material Request ' + k]); });
+      p.fpbs.filter((f) => f.st === 'PO dibuat').forEach((f) => t.push([p, 'Terima barang ' + f.no]));
+      p.ship.filter((x) => x.st === 'Disetujui').forEach((x) => t.push([p, 'Kirim ' + x.kat + ' (sudah di-acc)']));
+      if (p.wrhDone) katAda(p).forEach((k) => { if (!shipOf(p, k) && katItems(p, k).every(siap)) t.push([p, 'Ajukan kirim ' + k]); });
+    }
+    if (role === 'pur') { p.fpbs.filter((f) => f.st === 'Menunggu PO').forEach((f) => t.push([p, 'Buat PO ' + f.no])); p.ship.filter((x) => x.st === 'Menunggu acc' && ACC[x.kat] === 'pur').forEach((x) => t.push([p, 'Acc kirim ' + x.kat])); }
+    if (role === 'kepala') p.ship.filter((x) => x.st === 'Menunggu acc' && ACC[x.kat] === 'kepala').forEach((x) => t.push([p, 'Acc kirim ' + x.kat]));
+  });
+  return t;
+}
+
+/* ================= UTIL ================= */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const pill = (t, c) => `<span class="pill ${c}">${esc(t)}</span>`;
+const katB = (k) => `<span class="kat ${KC[k]}">${k}</span>`;
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600); }
+function hist(p, m) { p.hist.push([now(), ROLES[S.role].n, m]); }
+const can = (...r) => S.role === 'admin' || r.includes(S.role);
+/* Hak akses menu per peran. PUR hanya Pembelian; tidak bisa membuka proyek tim Project. */
+const ALLOW = { pic:['list','new','job','tugas','tpl'], wrh:['gudang','mr','job'], pur:['pur','purdata'] };
+const HOME = { pic:'list', wrh:'gudang', pur:'pur', kepala:'list', bod:'mon', admin:'mon' };
+const boleh = (v) => !ALLOW[S.role] || ALLOW[S.role].includes(v);
+function dots(p) { const s = stepOf(p); return `<div class="dots">${STEPS.map((_, i) => `<i class="${i < s ? 'd' : i === s ? 'n' : ''}"></i>`).join('')}</div>`; }
+
+/* ================= NAV ================= */
+function nav() {
+  const n = (v, t, c) => `<div class="it ${S.view === v || (v === 'list' && S.role !== 'wrh' && ['job','new'].includes(S.view)) || (v === 'gudang' && S.role === 'wrh' && S.view === 'job') ? 'on' : ''}" data-a="nav" data-v="${v}">${t}${c ? `<span class="c">${c}</span>` : ''}</div>`;
+  const dim = (t) => `<div class="it dim">${t}</div>`;
+  const tg = tugas(S.role).length;
+  const acc = P.reduce((a, p) => a + p.ship.filter((x) => x.st === 'Menunggu acc' && (S.role !== 'kepala' || ACC[x.kat] === 'kepala')).length, 0);
+  const pur = tugas('pur').length;
+  const ok = (v) => boleh(v);
+  const prj = (ok('mon') ? n('mon', 'Monitoring Semua Divisi') : '') + (ok('list') ? n('list', 'Proyek Booth') : '') + (ok('tugas') ? n('tugas', ['bod','admin'].includes(S.role) ? 'Antrean Semua Divisi' : 'Tugas Saya', tg) : '') + (ok('acc') ? n('acc', 'Persetujuan Kirim', acc) : '');
+  document.getElementById('nav').innerHTML =
+    `<div class="sec">Workspace</div>${dim('Dashboard')}${dim('Task')}${dim('Jadwal Pengiriman')}` +
+    (prj ? `<div class="sec">Project <span class="new">FASE URGENT</span></div>` + prj : '') +
+    (ok('gudang') ? `<div class="sec">Gudang${S.role === 'wrh' ? ' <span class="new">FASE URGENT</span>' : ''}</div>` + n('gudang', 'Gudang (WRH)', tugas('wrh').length) + n('mr', 'Material Request', P.reduce((a, p) => a + KAT.filter((k) => draftMR(p, k).length).length, 0)) : '') +
+    (ok('pur') ?`<div class="sec">Pembelian${S.role === 'pur' ? ' <span class="new">FASE URGENT</span>' : ''}</div>` + n('pur', 'Pembelian (PUR)', pur) + n('purdata', 'Analisa & Rencana Stok') : '') +
+    (ok('tpl') ? `<div class="sec">Admin</div>` + n('tpl', 'Template Barang') : '') +
+    (S.role === 'pur' ? '' : `<div class="sec">Menyusul</div>${dim('Tahapan sebelum barang')}${dim('Jadwal Tukang')}${dim('Perbaikan Store')}`);
+}
+
+/* ================= VIEWS ================= */
+function vList() {
+  const c = (f) => P.filter(f).length;
+  const k = [
+    ['Draf kebutuhan', c((p) => stepOf(p) === 0), 'Belum dikirim ke WRH'],
+    ['Di WRH', c((p) => stepOf(p) === 1), 'Menunggu cek stok & MR'],
+    ['Menunggu barang', c((p) => stepOf(p) === 2), 'MR / PO berjalan'],
+    ['Menunggu acc kirim', P.reduce((a, p) => a + p.ship.filter((x) => x.st === 'Menunggu acc').length, 0), 'Elektronik: PUR · Dekorasi: Project'],
+    ['Pemasangan', c((p) => stepOf(p) >= 4 && stepOf(p) < 6), 'Ceklis di lokasi']
+  ];
+  return `<div class="crumb">Project · Proyek Booth</div>
+  <div class="head"><div><h1>Proyek Booth</h1><p>Fase urgent: alur dimulai dari <b>kebutuhan barang</b>. Tahapan sebelumnya (Deal Kontraktor sampai Produksi) menyusul.</p></div>
+  <div class="r">${can('pic','kepala') ? '<button class="btn p" data-a="new">+ Proyek Booth Baru</button>' : ''}</div></div>
+  <div class="grid g5" style="margin-bottom:16px">${k.map((x) => `<div class="kpi"><div class="t">${x[0]}</div><div class="v">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div>
+  <div class="card"><table><thead><tr><th>Proyek</th><th>Booth</th><th>Opening</th><th>Tahap</th><th>Status</th><th class="n">Barang siap</th></tr></thead><tbody>
+  ${P.map((p) => { const st = statusOf(p), s = stepOf(p), rd = p.items.filter(siap).length;
+    return `<tr class="row" data-a="open" data-id="${p.id}"><td><b>${esc(p.nama)}</b><div class="muted small">${p.id} · ${esc(p.store)}</div></td>
+    <td class="small">${esc(boothTxt(p))}</td><td class="small">${hari(p.opening)}</td>
+    <td>${dots(p)}<div class="small muted" style="margin-top:3px">${s < 6 ? (s + 1) + '. ' + STEPS[s][0] : 'Selesai'}</div></td>
+    <td>${pill(st[0], st[1])}</td><td class="n small">${p.sent && p.wrhDone ? rd + '/' + p.items.length : '—'}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+function vNew() {
+  const f = S.form;
+  const tot = buatItems(f.booths).length;
+  return `<div class="crumb">Project · Proyek Booth · Baru</div>
+  <div class="head"><div><h1>Proyek Booth Baru</h1><p>Isi data booth. Daftar kebutuhan barang langsung tersusun dari template per jenis booth, lalu bisa disesuaikan.</p></div></div>
+  <div class="card"><div class="ch"><h3>Data proyek</h3></div><div class="cb grid g3">
+    <div><label class="f">Nama proyek</label><input class="inp" id="fNama" value="${esc(f.nama)}" placeholder="Contoh: Opening Selfie Time Grand Indonesia"></div>
+    <div><label class="f">Store / mall</label><input class="inp" id="fStore" value="${esc(f.store)}"></div>
+    <div><label class="f">Tanggal opening</label><input class="inp" type="date" id="fOpen" value="${f.opening}"></div>
+    <div style="grid-column:span 2"><label class="f">Link gambar kerja</label><input class="inp" id="fGambar" value="${esc(f.gambar)}" placeholder="Link folder Drive gambar kerja"><div class="small muted" style="margin-top:4px">Thematic: <a href="${LINK_GAMBAR}" target="_blank">folder gambar kerja Thematic</a></div></div>
+    <div><label class="f">PIC Project</label><input class="inp" value="Rizky Pratama" disabled></div>
+  </div></div>
+  <div class="card"><div class="ch"><h3>Jenis & jumlah booth</h3><p>Photobooth apa saja di store ini</p></div><div class="cb">
+    ${boothPicker(f.booths, 'bq')}
+    <div class="note i" style="margin:14px 0 0">Akan tersusun <b>${tot} baris kebutuhan</b>, dipecah per kategori Elektronik dan Dekorasi.</div>
+  </div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="nav" data-v="list">Batal</button><button class="btn p" data-a="create" ${tot ? '' : 'disabled'}>Buat & susun kebutuhan</button></div>`;
+}
+
+function stepper(p) {
+  const s = stepOf(p);
+  const sub = [
+    p.sent ? 'terkirim ' + (p.sentAt || '') : p.items.length + ' item',
+    p.wrhDone ? 'selesai' : p.sent ? 'di Aldi' : '',
+    p.fpbs.length ? p.fpbs.filter((f) => f.st === 'Diterima').length + '/' + p.fpbs.length + ' MR diterima' : p.wrhDone ? 'semua dari stok' : '',
+    p.ship.length ? p.ship.filter((x) => x.st === 'Dikirim').length + '/' + katAda(p).length + ' kategori' : '',
+    p.items.some((i) => i.cek) ? p.items.filter((i) => i.cek === 'ok').length + '/' + p.items.length + ' sesuai' : '',
+    p.done ? 'selesai' : ''
+  ];
+  return `<div class="steps">${STEPS.map((x, i) => `<div class="st ${i < s ? 'done' : i === s ? 'now' : 'todo'}"><div class="d">${i < s ? '✓' : i + 1}</div><b>${x[0]}</b><small>${x[1]}${sub[i] ? ' · ' + sub[i] : ''}</small></div>`).join('')}</div>
+  <div class="later">Tahap sebelumnya: Deal Kontraktor → Design → RAB → Approval → Pengukuran → Cek Week 1 → Produksi · <b>menyusul</b> (fase urgent dimulai dari Kebutuhan Barang)</div>`;
+}
+
+function vJob() {
+  const p = cur(); if (!p) { S.view = 'list'; return vList(); }
+  const st = statusOf(p);
+  const gd = S.role === 'wrh';
+  const tabs = gd ? [['stok','1. Cek Stok & MR'], ['kirim','2. Pengiriman']] : [['butuh','1. Kebutuhan Barang'], ['stok','2. Cek Stok & MR'], ['kirim','3. Pengiriman'], ['cek','4. Ceklis Pemasangan'], ['riwayat','Riwayat']];
+  if (!tabs.some((t) => t[0] === S.tab)) S.tab = tabs[0][0];
+  const badge = { butuh: can('pic') && !p.sent ? 1 : 0, stok: (can('wrh') && p.sent && !p.wrhDone ? 1 : 0) + (can('pur') ? p.fpbs.filter((f) => f.st === 'Menunggu PO').length : 0) + (can('wrh') ? p.fpbs.filter((f) => f.st === 'PO dibuat').length : 0),
+    kirim: p.ship.filter((x) => (x.st === 'Menunggu acc' && ACC[x.kat] === S.role) || (x.st === 'Disetujui' && S.role === 'wrh')).length, cek: 0 };
+  const body = { butuh:tButuh, stok:tStok, kirim:tKirim, cek:tCek, riwayat:tRiwayat }[S.tab](p);
+  return `<button class="back" data-a="nav" data-v="${gd ? 'gudang' : 'list'}">← Kembali</button>
+  <div class="crumb">${gd ? 'Gudang · Gudang (WRH)' : 'Project · Proyek Booth'} · ${p.id}</div>
+  <div class="head"><div><h1>${esc(p.nama)}</h1><p>${esc(p.store)} · ${esc(p.brand)} · opening <b>${hari(p.opening)}</b> · PIC Rizky Pratama · Gudang: Aldi</p></div>
+  <div class="r">${pill(st[0], st[1])}</div></div>
+  ${gd ? '<div class="note i">Tampilan gudang: hanya cek stok, MR, terima barang, dan pengiriman. Daftar kebutuhan disusun PIC; ceklis pemasangan diisi PIC di lokasi.</div>' : ''}
+  <div class="card">${stepper(p)}
+  <div class="tabs">${tabs.map((t) => `<span class="${S.tab === t[0] ? 'on' : ''}" data-a="tab" data-t="${t[0]}">${t[1]}${badge[t[0]] ? `<em>${badge[t[0]]}</em>` : ''}</span>`).join('')}</div>
+  <div class="cb">${body}</div></div>`;
+}
+
+// Dikelompokkan per BOOTH dulu (tidak tercampur), di dalamnya urut Elektronik lalu Dekorasi
+const boothNama = (p, b) => b === 'extra' ? 'Tambahan (di luar template)' : BOOTH[b].n + (b === 'server' ? '' : ' × ' + p.booths[b]);
+function groupRows(p, cols, rowFn, filter) {
+  return Object.keys(BOOTH).concat('extra').map((b) => {
+    const it = p.items.filter((i) => i.b === b && (!filter || filter(i))).sort((x, y) => KAT.indexOf(x.kat) - KAT.indexOf(y.kat)); if (!it.length) return '';
+    return `<tr class="bth"><td colspan="${cols}">${esc(boothNama(p, b))} <span>${it.length} barang · ${KAT.map((k) => k + ' ' + it.filter((i) => i.kat === k).length).join(' · ')}</span></td></tr>` + it.map(rowFn).join(''); }).join('');
+}
+
+// Tabel datar + filter (Booth / Kategori / cari Nama Barang), dipakai di Kebutuhan Barang & Cek Stok
+const BORD = Object.keys(BOOTH).concat('extra');
+function fl() { return S.fl || (S.fl = { b:'all', k:'all', q:'' }); }
+function flItems(p, extra) { const f = fl(), q = f.q.trim().toLowerCase();
+  return p.items.filter((i) => (f.b === 'all' || i.b === f.b) && (f.k === 'all' || i.kat === f.k) && (!q || i.n.toLowerCase().includes(q)) && (!extra || extra(i)))
+    .sort((x, y) => BORD.indexOf(x.b) - BORD.indexOf(y.b) || KAT.indexOf(x.kat) - KAT.indexOf(y.kat)); }
+function fBar(p, shown, extraHtml) { const f = fl(), bs = BORD.filter((b) => p.items.some((i) => i.b === b)), aktif = f.b !== 'all' || f.k !== 'all' || f.q;
+  return `<div class="fbar"><div class="fsearch"><input class="inp" id="flq" placeholder="Cari nama barang..." value="${esc(f.q)}" autocomplete="off"></div>
+    <select class="inp" data-fl="b"><option value="all">Semua booth</option>${bs.map((b) => `<option value="${b}" ${f.b === b ? 'selected' : ''}>${esc(boothNama(p, b))} (${p.items.filter((i) => i.b === b).length})</option>`).join('')}</select>
+    <select class="inp" data-fl="k"><option value="all">Semua kategori</option>${KAT.map((k) => `<option ${f.k === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+    ${aktif ? '<button class="btn sm" data-a="flreset">Reset filter</button>' : ''}<span class="small muted" style="margin-left:auto">Menampilkan <b>${shown}</b> dari ${p.items.length} barang</span>${extraHtml || ''}</div>`; }
+const bCell = (p, i) => `<td class="bn">${esc(i.b === 'extra' ? 'Tambahan' : BOOTH[i.b].n)}${i.b === 'extra' || i.b === 'server' ? '' : ` <span class="muted">×${p.booths[i.b]}</span>`}</td>`;
+
+function tButuh(p) {
+  const edit = !p.sent && can('pic', 'kepala');
+  const bt = edit
+    ? boothPicker(p.booths, 'pbq')
+    : Object.keys(BOOTH).filter((b) => p.booths[b]).map((b) => `<span class="pill grey" style="margin-right:6px">${BOOTH[b].n}${b === 'server' ? '' : ' × ' + p.booths[b]}</span>`).join('');
+  const a = S.add;
+  return `${p.sent ? `<div class="note s">✓ Terkirim ke WRH (Aldi) ${esc(p.sentAt || '')}. Daftar terkunci; perubahan setelah ini lewat WRH.</div>`
+    : edit ? `<div class="note i">Daftar ini tersusun dari <b>template barang per jenis booth</b>. Sesuaikan jumlah, hapus yang tidak perlu, atau tambah barang lain. Lalu <b>Kirim ke WRH</b>.</div>`
+    : `<div class="note w">PIC Project masih menyusun daftar kebutuhan.</div>`}
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div style="${edit ? 'flex-basis:100%' : ''}"><b class="small">Data booth${edit ? ' (bisa diubah selama masih draf; barang ikut bertambah/berkurang dari template)' : ''}:</b> ${bt}</div>
+  <div class="small">Gambar kerja: ${p.gambar ? `<a href="${esc(p.gambar)}" target="_blank">buka link</a>` : edit ? `<input class="inp" style="width:260px;display:inline-block" data-f="gambar" placeholder="Tempel link gambar kerja">` : '<span class="muted">belum ada</span>'}</div></div>
+  ${(() => { const rows = flItems(p); return fBar(p, rows.length) + `<div class="tscroll"><table class="dt"><thead><tr><th>Booth</th><th>Nama barang</th><th>Kategori</th><th class="n">Jumlah</th>${edit ? '<th></th>' : ''}</tr></thead><tbody>
+  ${rows.length ? rows.map((i) => `<tr>${bCell(p, i)}<td>${esc(i.n)}</td><td>${katB(i.kat)}</td>
+    <td class="n">${edit ? `<input class="inp q" type="number" min="1" value="${i.q}" data-f="q" data-i="${i.id}">` : i.q}</td>${edit ? `<td class="n"><button class="btn sm d" data-a="del" data-i="${i.id}">Hapus</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="5" class="muted">Tidak ada barang yang cocok dengan filter.</td></tr>`}
+  </tbody></table></div>`; })()}
+  ${edit ? `<div class="addrow"><b class="small">Tambah barang</b><select class="inp" id="addB">${Object.keys(BOOTH).filter((b) => p.booths[b]).concat('extra').map((b) => `<option value="${b}" ${a.b === b ? 'selected' : ''}>${esc(boothNama(p, b))}</option>`).join('')}</select><input class="inp" id="addN" placeholder="Nama barang..." value="${esc(a.n || '')}"><select class="inp" id="addK">${KAT.map((k) => `<option ${a.k === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
+    <input class="inp q" type="number" id="addQ" min="1" value="${a.q || 1}"><button class="btn sm" data-a="add">+ Tambah</button></div>` : ''}
+  ${edit ? `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><span class="small muted" style="align-self:center">${p.items.length} baris · Elektronik ${katItems(p,'Elektronik').length} · Dekorasi ${katItems(p,'Dekorasi').length}</span><button class="btn p" data-a="send">Kirim ke WRH (Aldi)</button></div>` : ''}`;
+}
+
+function tStok(p) {
+  if (!p.sent) return `<div class="note w">Menunggu PIC mengirim daftar kebutuhan.</div>`;
+  const edit = !p.wrhDone && can('wrh');
+  // Stok gudang BELUM terhubung ke Kanban (sementara): WRH yang menentukan per barang ada di stok atau tidak.
+  // i.stok = jumlah yang ada di gudang (null = belum ditentukan). Sisanya = harus dibeli (MR).
+  const kurang = (i) => i.stok == null ? 0 : Math.max(0, i.q - i.stok);
+  const belum = p.items.filter((i) => i.stok == null), beli = p.items.filter((i) => kurang(i) > 0), adaStok = p.items.filter((i) => i.stok != null && !kurang(i));
+  let h = '';
+  if (!p.wrhDone) h += edit ? `<div class="note i">Stok gudang belum terhubung ke Kanban, jadi <b>Aldi yang menentukan</b> tiap barang: <b>Ada</b> (ambil dari gudang), <b>Sebagian</b> (isi jumlah yang ada, sisanya dibeli), atau <b>Tidak ada</b> (harus dibeli). Setelah dikonfirmasi, barang yang harus dibeli dibuatkan <b>Material Request</b> ke PUR di menu <b>Material Request</b>.</div>`
+    : `<div class="note w">Menunggu WRH (Aldi) menentukan barang mana yang ada di stok.</div>`;
+  else { const dr = draftMR(p);
+    h += `<div class="note s">✓ Cek stok selesai. ${p.fpbs.length ? p.fpbs.length + ' Material Request sudah dikirim ke PUR.' : !dr.length ? 'Semua barang tersedia di stok.' : ''}</div>`;
+    if (dr.length) h += `<div class="note w"><b>${dr.length} barang harus dibeli belum dibuatkan Material Request</b> (${KAT.filter((k) => draftMR(p, k).length).join(', ')}).${boleh('mr') ? ' <button class="btn sm p" style="float:right;margin-top:-4px" data-a="nav" data-v="mr">Buka menu Material Request →</button>' : ' Dibuat WRH di menu Material Request.'}</div>`; }
+  h += `<div class="grid g4" style="margin-bottom:16px">
+    <div class="kc"><div class="small muted">Belum ditentukan</div><b style="font-size:22px">${belum.length} <span class="small muted" style="font-weight:500">barang</span></b></div>
+    <div class="kc"><div class="small muted">Ada di stok gudang</div><b style="font-size:22px">${adaStok.length} <span class="small muted" style="font-weight:500">barang</span></b></div>
+    <div class="kc" style="border-color:#FDE68A;background:#FFFBEB"><div class="small" style="color:#92400E">Harus dibeli (MR)</div><b style="font-size:22px">${beli.length} <span class="small muted" style="font-weight:500">barang · ${beli.reduce((a, i) => a + kurang(i), 0)} pcs</span></b>
+      <div class="small">${KAT.map((k) => k + ' ' + beli.filter((i) => i.kat === k).length).join(' · ')}</div></div>
+    <div class="kc"><div class="small muted">Tampilkan</div><div class="seg">${[['all','Semua'],['belum','Belum'],['beli','Dibeli'],['stok','Ada']].map(([v, t]) => `<button class="${(S.sf || 'all') === v ? 'y' : ''}" data-a="sf" data-v="${v}">${t}</button>`).join('')}</div>
+      ${edit && belum.length ? `<button class="btn sm" data-a="semuaAda" title="Untuk barang yang belum ditentukan">Tandai sisa: ada di stok</button>` : ''}</div></div>`;
+  if (p.fpbs.length) {
+    h += `<div class="grid g3" style="margin-bottom:16px">${p.fpbs.map((f) => { const c = { 'Menunggu PO':'wait', 'PO dibuat':'info', 'Diterima':'ok' }[f.st];
+      return `<div class="kc"><div class="h"><b>${f.no}</b>${katB(f.kat)}<span style="margin-left:auto">${pill(f.st, c)}</span></div>
+      <div class="small muted">${f.items.length} barang · ${f.items.reduce((a, x) => a + x.q, 0)} pcs · diajukan ${f.tgl}${f.po ? ' · ' + f.po : ''}</div>
+      ${f.st === 'Menunggu PO' && can('pur') ? `<button class="btn p sm" data-a="po" data-n="${f.no}">Buat PO</button>` : ''}
+      ${f.st === 'PO dibuat' && can('wrh') ? `<button class="btn g sm" data-a="terima" data-n="${f.no}">Barang datang · terima di gudang</button>` : ''}
+      ${f.st === 'Menunggu PO' && !can('pur') ? '<span class="small muted">Menunggu PUR membuat PO</span>' : ''}${f.st === 'PO dibuat' && !can('wrh') ? '<span class="small muted">Menunggu barang datang ke gudang Aldi</span>' : ''}</div>`; }).join('')}</div>`;
+  }
+  const sf = S.sf || 'all', flt = sf === 'beli' ? (i) => kurang(i) > 0 : sf === 'stok' ? (i) => i.stok != null && !kurang(i) : sf === 'belum' ? (i) => i.stok == null : null;
+  const mode = (i) => i.stok == null ? null : i.stok >= i.q ? 'ada' : i.stok === 0 ? 'tidak' : 'sebagian';
+  const rows = flItems(p, flt);
+  h += fBar(p, rows.length, edit && rows.length ? `<span class="bulk"><span class="small muted">Tandai ${rows.length} yang tampil:</span><button class="btn sm" data-a="bulk" data-v="ada">Ada</button><button class="btn sm d" data-a="bulk" data-v="tidak">Tidak ada</button></span>` : '');
+  h += `<div class="tscroll"><table class="dt"><thead><tr><th>Booth</th><th>Nama barang</th><th>Kategori</th><th class="n">Butuh</th><th>Ada di stok gudang?</th><th class="n">Jumlah ada</th><th class="n">Harus dibeli</th><th>Status</th></tr></thead><tbody>
+  ${!rows.length ? '<tr><td colspan="8" class="muted">Tidak ada barang yang cocok dengan filter.</td></tr>' : rows.map((i) => { const k = kurang(i), m = mode(i);
+    const s = p.wrhDone ? (siap(i) ? pill('Siap di gudang', 'ok') : diMR(p, i) ? pill('Menunggu barang MR', 'wait') : pill('Belum dibuat MR', 'no'))
+      : m == null ? pill('Belum ditentukan', 'grey') : m === 'ada' ? pill('Ambil dari gudang', 'ok') : m === 'tidak' ? pill('Beli semua', 'no') : pill('Beli ' + k, 'wait');
+    const seg = `<div class="seg">${[['ada','Ada','y'],['sebagian','Sebagian','y'],['tidak','Tidak ada','x']].map(([v, t, c]) => `<button class="${m === v ? c : ''}" data-a="stk" data-i="${i.id}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    return `<tr style="${k ? 'background:#FFFBEB' : ''}">${bCell(p, i)}<td>${esc(i.n)}</td><td>${katB(i.kat)}</td><td class="n">${i.q}</td>
+    <td>${edit ? seg : m == null ? '—' : { ada:'Ada', tidak:'Tidak ada', sebagian:'Sebagian' }[m]}</td>
+    <td class="n">${edit && m === 'sebagian' ? `<input class="inp q" type="number" min="1" max="${i.q - 1}" value="${i.stok}" data-f="stok" data-i="${i.id}" title="Berapa yang ada di gudang (1 sampai ${i.q - 1})">` : i.stok == null ? '<span class="muted">—</span>' : i.stok}</td>
+    <td class="n">${k ? `<b style="color:#B45309">${k}</b>` : '<span class="muted">—</span>'}</td><td>${s}</td></tr>`; }).join('')}
+  </tbody></table></div>
+  ${edit ? `<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><span class="small muted" style="align-self:center">${belum.length ? belum.length + ' barang belum ditentukan · ' : ''}${adaStok.length} dari stok · ${beli.length} dibeli lewat MR</span><button class="btn p" data-a="wrhsave" ${belum.length ? 'disabled title="Tentukan semua barang dulu"' : ''}>${beli.length ? 'Konfirmasi cek stok · ' + beli.length + ' barang perlu dibeli' : 'Konfirmasi · semua dari stok'}</button></div>` : ''}`;
+  return h;
+}
+
+function tKirim(p) {
+  if (!p.wrhDone) return `<div class="note w">Pengiriman bisa diajukan setelah WRH selesai cek stok & MR.</div>`;
+  return `<div class="note i">Barang dikirim <b>per kategori</b>. Sebelum kirim, WRH mengajukan dulu: <b>Elektronik perlu acc PUR</b>, <b>Dekorasi perlu acc Project</b>. Setelah dikirim, surat jalan otomatis masuk Jadwal Pengiriman Kanban.</div>
+  <div class="grid g2">${katAda(p).map((k) => { const it = katItems(p, k), rd = it.filter(siap).length, sh = shipOf(p, k), acc = ACC[k], semua = rd === it.length;
+    let st = sh ? sh.st : semua ? 'Siap diajukan' : 'Menunggu barang', c = { 'Menunggu acc':'wait', 'Disetujui':'info', 'Dikirim':'ok', 'Siap diajukan':'info', 'Menunggu barang':'grey' }[st];
+    let act = '';
+    if (!sh && semua && can('wrh')) act = `<button class="btn p sm" data-a="ajukan" data-k="${k}">Ajukan kirim ke ${ACCN[acc]}</button>`;
+    if (sh && sh.st === 'Menunggu acc') act = can(acc) ? `<div style="display:flex;gap:6px"><button class="btn g sm" data-a="setuju" data-n="${sh.no}">Setujui</button><button class="btn d sm" data-a="tolak" data-n="${sh.no}">Tolak</button></div>` : `<span class="small muted">Menunggu acc ${ACCN[acc]}</span>`;
+    if (sh && sh.st === 'Disetujui') act = can('wrh') ? `<button class="btn g sm" data-a="kirim" data-n="${sh.no}">Kirim & buat surat jalan</button>` : `<span class="small muted">Disetujui ${esc(sh.acc)}, menunggu WRH kirim</span>`;
+    if (sh && sh.st === 'Dikirim') act = `<span class="small muted">${sh.no} · dikirim ${sh.tgl} · acc ${esc(sh.acc)}</span>`;
+    const tolak = p.ship.filter((x) => x.kat === k && x.st === 'Ditolak').slice(-1)[0];
+    return `<div class="kc"><div class="h">${katB(k)}<span style="margin-left:auto">${pill(st, c)}</span></div>
+    <div class="small">Barang siap di gudang: <b>${rd}/${it.length}</b></div><div class="bar"><i style="width:${Math.round(rd / it.length * 100)}%"></i></div>
+    <div class="small muted">Acc oleh: <b>${ACCN[acc]}</b></div>${tolak && !sh ? `<div class="small" style="color:#DC2626">Ditolak sebelumnya: ${esc(tolak.alasan || '')}</div>` : ''}${act}</div>`; }).join('')}</div>`;
+}
+
+function tCek(p) {
+  const ada = p.items.filter((i) => terkirim(p, i.kat));
+  if (!ada.length) return `<div class="note w">Ceklis pemasangan terbuka untuk barang yang sudah dikirim ke lokasi.</div>`;
+  const edit = can('pic') && !p.done, ok = p.items.filter((i) => i.cek === 'ok').length, no = p.items.filter((i) => i.cek === 'no').length, belum = p.items.length - ok - no;
+  // Tampilan kartu: di laptop berupa baris, di HP otomatis bertumpuk dengan tombol besar. Per booth bisa dilipat.
+  const cf = S.cf || 'all', flt = (i) => cf === 'belum' ? !i.cek : cf === 'no' ? i.cek === 'no' : true;
+  S.ckTutup = S.ckTutup || {}; S.ckB = S.ckB || {};
+  // Pilih booth: default = booth pertama yang belum selesai dicek
+  const bs = Object.keys(BOOTH).concat('extra').filter((b) => p.items.some((i) => i.b === b));
+  const beres = (b) => p.items.filter((i) => i.b === b).every((i) => i.cek === 'ok');
+  if (!S.ckB[p.id]) S.ckB[p.id] = bs.find((b) => !beres(b)) || 'all';
+  const sel = S.ckB[p.id];
+  const chips = `<div class="ckpick"><span class="small muted" style="font-weight:600">Pilih booth:</span>${bs.map((b) => { const it = p.items.filter((i) => i.b === b), okb = it.filter((i) => i.cek === 'ok').length, nob = it.filter((i) => i.cek === 'no').length;
+      return `<button class="chipb ${sel === b ? 'on' : ''}" data-a="ckpick" data-b="${b}"><b>${esc(boothNama(p, b).replace('Thematic ', ''))}</b><small>${okb === it.length ? '✓ selesai' : okb + '/' + it.length}${nob ? ' · <span style="color:#DC2626">' + nob + ' ✕</span>' : ''}</small></button>`; }).join('')}
+    <button class="chipb ${sel === 'all' ? 'on' : ''}" data-a="ckpick" data-b="all"><b>Semua booth</b><small>${p.items.length} barang</small></button></div>`;
+  const sec = bs.filter((b) => sel === 'all' || sel === b).map((b) => {
+    const it = p.items.filter((i) => i.b === b), okb = it.filter((i) => i.cek === 'ok').length, nob = it.filter((i) => i.cek === 'no').length;
+    const tutup = S.ckTutup[p.id + b], list = it.filter(flt).sort((x, y) => KAT.indexOf(x.kat) - KAT.indexOf(y.kat));
+    return `<div class="cks"><div class="cksh" data-a="ckb" data-b="${b}"><b>${esc(boothNama(p, b))}</b>
+      <span class="small muted">${okb}/${it.length} sesuai${nob ? ` · <span style="color:#DC2626;font-weight:600">${nob} tidak sesuai</span>` : ''}</span>
+      <div class="bar"><i style="width:${Math.round(okb / it.length * 100)}%"></i></div><span class="chev">${tutup ? '▸' : '▾'}</span></div>
+      ${tutup ? '' : list.length ? list.map((i) => ckRow(p, i, edit)).join('') : '<div class="small muted" style="padding:10px 14px">Tidak ada barang untuk filter ini.</div>'}</div>`; }).join('');
+  const tombol = edit ? `<button class="btn g" data-a="selesai" ${ok === p.items.length ? '' : 'disabled title="Semua barang harus Sesuai"'}>Selesai · serah terima</button>` : p.done ? pill('Serah terima selesai', 'ok') : '';
+  return `<div class="note i">Saat pemasangan, PIC mengecek tiap barang di lokasi: <b>Sesuai</b> atau <b>Tidak sesuai</b> (wajib catatan + foto). Bisa dari <b>HP</b> atau laptop. Acuan ceklis booth Thematic: <a href="${LINK_CEKLIS}" target="_blank">folder ceklis</a> · gambar kerja: <a href="${esc(p.gambar || LINK_GAMBAR)}" target="_blank">buka</a>.</div>
+  <div class="cktop">${pill(ok + ' sesuai', 'ok')} ${pill(no + ' tidak sesuai', no ? 'no' : 'grey')} ${pill(belum + ' belum dicek', 'grey')}
+  ${p.items.length - ada.length ? `<span class="small muted">${p.items.length - ada.length} barang belum dikirim</span>` : ''}
+  <div class="seg" style="margin-left:auto">${[['all','Semua'],['belum','Belum dicek'],['no','Tidak sesuai']].map(([v, t]) => `<button class="${cf === v ? 'y' : ''}" data-a="cf" data-v="${v}">${t}</button>`).join('')}</div>
+  <span class="dsk">${tombol}</span></div>
+  ${chips}<div class="ckhd"><span>Barang</span><span>Kategori</span><span style="text-align:right">Jumlah</span><span>Hasil cek</span></div>${sec}
+  <div class="ckbar"><div style="flex:1"><b>${ok}/${p.items.length}</b> <span class="small muted">sesuai${no ? ` · <span style="color:#DC2626">${no} tidak sesuai</span>` : ''}</span></div>${tombol}</div>`;
+}
+function ckRow(p, i, edit) {
+  const on = terkirim(p, i.kat);
+  return `<div class="ck ${i.cek === 'no' ? 'bad' : ''}">
+    <div class="ckn">${esc(i.n)}</div><div class="ckk">${katB(i.kat)}</div><div class="ckq"><span class="mob">Jumlah </span>${i.q}</div>
+    <div class="ckb">${!on ? pill('Belum dikirim', 'grey') : edit
+      ? `<button class="cb1 ${i.cek === 'ok' ? 'y' : ''}" data-a="cek" data-i="${i.id}" data-v="ok">✓ Sesuai</button><button class="cb1 ${i.cek === 'no' ? 'x' : ''}" data-a="cek" data-i="${i.id}" data-v="no">✕ Tidak sesuai</button>`
+      : i.cek === 'ok' ? pill('Sesuai', 'ok') : i.cek === 'no' ? pill('Tidak sesuai', 'no') : pill('Belum dicek', 'grey')}</div>
+    ${i.cek === 'no' ? `<div class="ckc">${edit
+      ? `<input class="inp" data-f="cat" data-i="${i.id}" value="${esc(i.cat)}" placeholder="Wajib: apa yang tidak sesuai?"><label class="btn sm" style="height:32px">📷 ${i.foto ? 'Foto (' + i.foto + ')' : 'Foto'}<input type="file" accept="image/*" capture="environment" data-f="foto" data-i="${i.id}" hidden></label>`
+      : `<span class="small">${esc(i.cat)}${i.foto ? ' · ' + i.foto + ' foto' : ''}</span>`}</div>` : ''}
+  </div>`;
+}
+
+function tRiwayat(p) { return `<ul class="hist">${p.hist.slice().reverse().map((h) => `<li><small>${esc(h[0])} · <b>${esc(h[1])}</b></small><br>${esc(h[2])}</li>`).join('')}</ul>`; }
+
+function vTugas() {
+  const t = tugas(S.role);
+  return `<div class="crumb">Project · Tugas Saya</div><div class="head"><div><h1>Tugas Saya</h1><p>Yang perlu dikerjakan ${esc(ROLES[S.role].p)} sekarang.</p></div></div>
+  <div class="card"><table><thead><tr><th>Proyek</th><th>Yang perlu dilakukan</th><th>Opening</th></tr></thead><tbody>
+  ${t.length ? t.map((x) => `<tr class="row" data-a="open" data-id="${x[0].id}"><td><b>${esc(x[0].nama)}</b><div class="small muted">${x[0].id}</div></td><td>${esc(x[1])}</td><td class="small">${hari(x[0].opening)}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">Tidak ada tugas.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function vGudang() {
+  const rows = [];
+  P.forEach((p) => p.items.forEach((i) => rows.push([p, i])));
+  const fpb = []; P.forEach((p) => p.fpbs.forEach((f) => fpb.push([p, f])));
+  const baru = P.filter((p) => stepOf(p) === 1);
+  const tg = tugas('wrh');
+  return `<div class="crumb">Gudang · Gudang (WRH)</div><div class="head"><div><h1>Gudang (WRH) · Aldi</h1><p>Semua barang proyek booth masuk ke gudang Aldi dulu, dipecah per kategori, baru dikirim ke lokasi.${S.role === 'wrh' ? ' WRH hanya melihat proyek yang daftar kebutuhannya sudah dikirim PIC.' : ''}</p></div></div>
+  ${S.role !== 'wrh' ? `<div class="note i">Anda melihat menu ini sebagai ${esc(ROLES[S.role].p)}${can('wrh') ? '' : ' (hanya lihat)'}.</div>` : ''}
+  <div class="card"><div class="ch"><div><h3>Yang perlu dikerjakan gudang</h3><p>Klik untuk buka proyek (tampilan gudang)</p></div><div class="r">${pill(tg.length ? tg.length + ' tugas' : 'Kosong', tg.length ? 'wait' : 'ok')}</div></div>
+  <table><thead><tr><th>Proyek</th><th>Yang perlu dilakukan</th><th>Opening</th></tr></thead><tbody>
+  ${tg.length ? tg.slice().sort((a, b) => sisaHari(a[0]) - sisaHari(b[0])).map(([p, m]) => `<tr class="row" ${/Material Request|Terima barang/.test(m) ? 'data-a="nav" data-v="mr"' : `data-a="open" data-id="${p.id}"`}><td><b>${esc(p.nama)}</b><div class="small muted">${p.id}</div></td><td>${esc(m)}</td><td class="small">${hari(p.opening)}</td></tr>`).join('') : '<tr><td colspan="3" class="muted">Tidak ada tugas.</td></tr>'}</tbody></table></div>
+  <div class="grid g3" style="margin-bottom:16px">
+   <div class="kpi"><div class="t">Permintaan baru</div><div class="v">${baru.length}</div><small>Perlu cek stok</small></div>
+   <div class="kpi"><div class="t">MR berjalan</div><div class="v">${fpb.filter((x) => x[1].st !== 'Diterima').length}</div><small>Menunggu PO / barang datang</small></div>
+   <div class="kpi"><div class="t">Menunggu acc kirim</div><div class="v">${P.reduce((a, p) => a + p.ship.filter((x) => x.st === 'Menunggu acc').length, 0)}</div><small>Elektronik: PUR · Dekorasi: Project</small></div></div>
+  <div class="card"><div class="ch"><h3>Rekap per proyek & kategori</h3><p>Barang siap di gudang / total</p></div><table><thead><tr><th>Proyek</th>${KAT.map((k) => `<th>${k}</th>`).join('')}<th>MR</th></tr></thead><tbody>
+  ${P.filter((p) => p.sent).map((p) => `<tr class="row" data-a="open" data-id="${p.id}"><td><b>${esc(p.nama)}</b><div class="small muted">${p.id}</div></td>
+   ${KAT.map((k) => { const it = katItems(p, k); if (!it.length) return '<td class="muted">—</td>'; const sh = shipOf(p, k), rd = it.filter(siap).length;
+     return `<td>${!p.wrhDone ? pill('Belum dicek', 'grey') : sh ? pill(sh.st, { 'Menunggu acc':'wait', 'Disetujui':'info', 'Dikirim':'ok' }[sh.st]) : pill(rd + '/' + it.length + ' siap', rd === it.length ? 'info' : 'wait')}</td>`; }).join('')}
+   <td class="small">${p.fpbs.map((f) => f.no + ' (' + f.st + ')').join('<br>') || '—'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function vAcc() {
+  const list = []; P.forEach((p) => p.ship.forEach((x) => list.push([p, x])));
+  const mine = (x) => ACC[x.kat] === S.role || S.role === 'admin';
+  const pend = list.filter((r) => r[1].st === 'Menunggu acc'), lain = list.filter((r) => r[1].st !== 'Menunggu acc');
+  const row = (r) => { const [p, x] = r, it = katItems(p, x.kat);
+    return `<tr><td><b>${esc(p.nama)}</b><div class="small muted">${p.id} · ${x.no}</div></td><td>${katB(x.kat)}</td><td class="n">${it.length} barang · ${it.reduce((a, i) => a + i.q, 0)} pcs</td><td>${ACCN[ACC[x.kat]]}</td>
+    <td>${x.st === 'Menunggu acc' && mine(x) ? `<button class="btn g sm" data-a="setuju" data-n="${x.no}" data-p="${p.id}">Setujui</button> <button class="btn d sm" data-a="tolak" data-n="${x.no}" data-p="${p.id}">Tolak</button>` : pill(x.st, { 'Menunggu acc':'wait', 'Disetujui':'info', 'Dikirim':'ok', 'Ditolak':'no' }[x.st])}</td></tr>`; };
+  return `<div class="crumb">Project · Persetujuan Kirim</div><div class="head"><div><h1>Persetujuan Kirim</h1><p><b>Elektronik</b> di-acc PUR · <b>Dekorasi</b> di-acc Project.</p></div></div>
+  <div class="card"><div class="ch"><h3>Menunggu persetujuan</h3></div><table><thead><tr><th>Proyek</th><th>Kategori</th><th class="n">Isi</th><th>Acc oleh</th><th></th></tr></thead><tbody>
+  ${pend.length ? pend.map(row).join('') : '<tr><td colspan="5" class="muted">Tidak ada pengajuan.</td></tr>'}</tbody></table></div>
+  <div class="card"><div class="ch"><h3>Riwayat</h3></div><table><thead><tr><th>Proyek</th><th>Kategori</th><th class="n">Isi</th><th>Acc oleh</th><th>Status</th></tr></thead><tbody>${lain.map(row).join('')}</tbody></table></div>`;
+}
+
+/* ================= CETAK MATERIAL REQUEST ================= */
+function cetakMR(no) {
+  let p, f; P.forEach((q) => { const x = q.fpbs.find((y) => y.no === no); if (x) { p = q; f = x; } }); if (!f) return;
+  const it = f.items.map((x) => [p.items.find((i) => i.id === x.id), x.q]).filter((r) => r[0]);
+  const logo = document.querySelector('.logo img').src, tot = it.reduce((a, r) => a + r[1], 0);
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${f.no}</title><style>
+  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;color:#0F172A;font-size:11pt;margin:0}
+  .top{display:flex;align-items:center;gap:14px;border-bottom:3px solid #153A66;padding-bottom:10px}.top img{height:46px}
+  .top .co{flex:1}.top .co b{display:block;color:#153A66;font-size:13pt}.top .co span{color:#64748B;font-size:9pt}
+  .top .doc{text-align:right}.top .doc h1{margin:0;font-size:16pt;color:#153A66;letter-spacing:.5px}.top .doc div{color:#F39A2B;font-weight:700;font-size:12pt}
+  table.info{width:100%;margin:14px 0;border-collapse:collapse;font-size:10pt}table.info td{padding:4px 6px;vertical-align:top}table.info td.k{color:#64748B;width:17%}table.info td.v{font-weight:600;width:33%}
+  table.it{width:100%;border-collapse:collapse;font-size:10pt}table.it th{background:#153A66;color:#fff;text-align:left;padding:7px 8px;font-weight:600}table.it td{border-bottom:1px solid #CBD5E1;padding:7px 8px}
+  table.it .n{text-align:right}table.it tfoot td{font-weight:700;border-top:2px solid #153A66;border-bottom:0}
+  .cat{margin:12px 0;padding:8px 10px;border-left:3px solid #2A78B6;background:#F1F5F9;font-size:10pt}
+  .ttd{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;text-align:center;font-size:10pt}.ttd .sp{height:64px}.ttd .nm{border-top:1px solid #0F172A;padding-top:4px;font-weight:600}.ttd .rl{color:#64748B;font-size:9pt}
+  .ft{margin-top:26px;color:#94A3B8;font-size:8pt;border-top:1px solid #E2E8F0;padding-top:6px}</style></head><body>
+  <div class="top"><img src="${logo}"><div class="co"><b>Intinya Group</b><span>Selfie Time · Gudang Aldi</span></div><div class="doc"><h1>MATERIAL REQUEST</h1><div>${f.no}</div></div></div>
+  <table class="info"><tr><td class="k">Proyek</td><td class="v">${esc(p.nama)} (${p.id})</td><td class="k">Tanggal MR</td><td class="v">${esc(f.tgl)} 2026</td></tr>
+  <tr><td class="k">Store</td><td class="v">${esc(p.store)}</td><td class="k">Dibutuhkan paling lambat</td><td class="v" style="color:#B45309">${f.butuh ? hari(f.butuh) : '—'}</td></tr>
+  <tr><td class="k">Opening</td><td class="v">${hari(p.opening)}</td><td class="k">Kategori</td><td class="v">${f.kat}</td></tr>
+  <tr><td class="k">Diajukan oleh</td><td class="v">Aldi (WRH)</td><td class="k">Status</td><td class="v">${esc(f.st)}${f.po ? ' · ' + f.po : ''}</td></tr></table>
+  <table class="it"><thead><tr><th style="width:5%">No</th><th style="width:26%">Booth</th><th>Nama barang</th><th style="width:13%">Kategori</th><th class="n" style="width:10%">Jumlah</th><th style="width:9%">Satuan</th></tr></thead>
+  <tbody>${it.map(([i, q], x) => `<tr><td>${x + 1}</td><td>${esc(boothNama(p, i.b))}</td><td>${esc(i.n)}</td><td>${i.kat}</td><td class="n">${q}</td><td>pcs</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="4">Total ${it.length} barang</td><td class="n">${tot}</td><td>pcs</td></tr></tfoot></table>
+  ${f.cat ? `<div class="cat"><b>Catatan WRH:</b> ${esc(f.cat)}</div>` : ''}
+  <div class="ttd"><div><div class="rl">Diajukan oleh</div><div class="sp"></div><div class="nm">Aldi</div><div class="rl">Gudang (WRH)</div></div>
+  <div><div class="rl">Diterima oleh</div><div class="sp"></div><div class="nm">${esc(ROLES.pur.n)}</div><div class="rl">Pembelian (PUR)</div></div>
+  <div><div class="rl">Mengetahui</div><div class="sp"></div><div class="nm">${esc(ROLES.kepala.n)}</div><div class="rl">Kepala Tim Project</div></div></div>
+  <div class="ft">Dicetak dari Intinya Kanban · modul Project · ${now()} · oleh ${esc(ROLES[S.role].n)}</div></body></html>`;
+  let fr = document.getElementById('printFrame'); if (fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'printFrame'; fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr); fr.onload = () => { fr.contentWindow.focus(); fr.contentWindow.print(); }; fr.srcdoc = html;
+}
+
+/* ================= MATERIAL REQUEST (WRH → PUR) ================= */
+function vMr() {
+  const boleh = can('wrh'), flt = S.mrf || 'aktif';
+  const drafts = []; P.forEach((p) => KAT.forEach((k) => { const it = draftMR(p, k); if (it.length) drafts.push([p, k, it]); }));
+  drafts.sort((a, b) => sisaHari(a[0]) - sisaHari(b[0]));
+  const all = []; P.forEach((p) => p.fpbs.forEach((f) => all.push([p, f])));
+  const list = all.filter(([, f]) => flt === 'semua' || (flt === 'aktif' ? f.st !== 'Diterima' : f.st === 'Diterima')).sort((a, b) => sisaHari(a[0]) - sisaHari(b[0]));
+  const isi = (p, rows) => `<table class="sub"><thead><tr><th>Barang</th><th>Booth</th><th class="n">Butuh</th><th class="n">Ada di stok</th><th class="n">Dibeli</th></tr></thead><tbody>${rows.map(([i, q]) => `<tr><td>${esc(i.n)}</td><td class="small">${esc(boothNama(p, i.b))}</td><td class="n">${i.q}</td><td class="n">${i.stok || 0}</td><td class="n"><b style="color:#B45309">${q}</b></td></tr>`).join('')}</tbody></table>`;
+  const dCard = ([p, k, it]) => { const key = p.id + k, d = sisaHari(p);
+    return `<div class="card mrc"><div class="ch"><div><h3>${katB(k)} <span style="margin-left:6px">${esc(p.nama)}</span></h3><p>${p.id} · opening ${hari(p.opening)} · ${it.length} barang · ${it.reduce((a, i) => a + kurangQ(i), 0)} pcs harus dibeli</p></div><div class="r">${pill('H-' + d, d <= 7 ? 'no' : d <= 14 ? 'wait' : 'grey')}</div></div>
+      <div class="cb">${isi(p, it.map((i) => [i, kurangQ(i)]))}
+      ${boleh ? `<div class="mrf"><label>Dibutuhkan di gudang paling lambat <span class="muted" style="font-weight:400">(default H-5 opening)</span><input class="inp" type="date" id="mrb-${key}" value="${butuhDef(p)}"></label>
+        <label>Catatan untuk PUR<input class="inp" id="mrc-${key}" placeholder="mis. merek sama dengan booth lama, boleh vendor biasa"></label>
+        <button class="btn p" data-a="mrKirim" data-p="${p.id}" data-k="${k}">Kirim Material Request ke PUR</button></div>` : '<p class="small muted" style="margin-top:10px">Menunggu WRH mengirim Material Request.</p>'}</div></div>`; };
+  const row = ([p, f]) => { const open = S.px === f.no, it = f.items.map((x) => [p.items.find((i) => i.id === x.id), x.q]).filter((r) => r[0]);
+    return `<tr class="row" data-a="px" data-n="${f.no}"><td><b>${f.no}</b>${f.po ? `<div class="small muted">${f.po}</div>` : ''}</td><td><b>${esc(p.nama)}</b><div class="small muted">${p.id}</div></td><td>${katB(f.kat)}</td>
+      <td class="n">${it.length} barang · ${it.reduce((a, r) => a + r[1], 0)} pcs <span class="muted">${open ? '▴' : '▾'}</span></td><td class="small">${esc(f.tgl)}</td><td class="small">${f.butuh ? hari(f.butuh) : '—'}</td>
+      <td style="white-space:nowrap">${f.st === 'PO dibuat' && boleh ? `<button class="btn g sm" data-a="terima" data-n="${f.no}">Barang datang · terima</button>` : pill(f.st, { 'Menunggu PO':'wait', 'PO dibuat':'info', 'Diterima':'ok' }[f.st])} <button class="btn sm" data-a="cetak" data-n="${f.no}" title="Cetak Material Request">🖨 Cetak</button></td></tr>
+      ${open ? `<tr class="xp"><td colspan="7">${f.cat ? `<div class="small" style="margin:4px 0 8px"><b>Catatan:</b> ${esc(f.cat)}</div>` : ''}${isi(p, it)}</td></tr>` : ''}`; };
+  const cnt = (v) => all.filter(([, f]) => v === 'semua' || (v === 'aktif' ? f.st !== 'Diterima' : f.st === 'Diterima')).length;
+  return `<div class="crumb">Gudang · Material Request</div><div class="head"><div><h1>Material Request</h1><p>Barang yang <b>tidak ada di stok</b> setelah WRH cek stok dikumpulkan di sini. WRH mengirim <b>Material Request ke PUR</b> (1 MR per proyek per kategori), lalu menerima barangnya di gudang setelah PUR membuat PO.</p></div></div>
+  ${S.role !== 'wrh' ? `<div class="note i">Anda melihat menu ini sebagai ${esc(ROLES[S.role].p)}${boleh ? '' : ' (hanya lihat)'}.</div>` : ''}
+  <div class="grid g3" style="margin-bottom:16px">
+   <div class="kpi"><div class="t">Perlu dibuatkan MR</div><div class="v" style="color:${drafts.length ? '#D97706' : 'inherit'}">${drafts.length}</div><small>${drafts.reduce((a, r) => a + r[2].length, 0)} barang dari cek stok</small></div>
+   <div class="kpi"><div class="t">MR menunggu PO</div><div class="v">${all.filter(([, f]) => f.st === 'Menunggu PO').length}</div><small>di PUR</small></div>
+   <div class="kpi"><div class="t">Barang akan datang</div><div class="v">${all.filter(([, f]) => f.st === 'PO dibuat').length}</div><small>PO sudah dibuat, terima di gudang</small></div></div>
+  <h2 class="sh">Perlu dibuatkan Material Request</h2>
+  ${drafts.length ? drafts.map(dCard).join('') : '<div class="card"><div class="cb muted">Tidak ada. Semua barang yang harus dibeli sudah dibuatkan MR.</div></div>'}
+  <h2 class="sh">Material Request terkirim</h2>
+  <div class="card"><div class="tabs">${[['aktif','Berjalan'],['selesai','Diterima'],['semua','Semua']].map(([v, t]) => `<span class="${flt === v ? 'on' : ''}" data-a="mrf" data-v="${v}">${t} <b>${cnt(v)}</b></span>`).join('')}</div>
+   <div style="overflow-x:auto"><table><thead><tr><th>No MR</th><th>Proyek</th><th>Kategori</th><th class="n">Isi</th><th>Dikirim</th><th>Dibutuhkan</th><th>Status</th></tr></thead><tbody>
+   ${list.length ? list.map(row).join('') : '<tr><td colspan="7" class="muted">Tidak ada MR.</td></tr>'}</tbody></table></div></div>`;
+}
+
+/* ================= PEMBELIAN (PUR) — hanya MR & acc kirim Elektronik ================= */
+function vPur() {
+  const fp = []; P.forEach((p) => p.fpbs.forEach((f) => fp.push([p, f])));
+  const acc = []; P.forEach((p) => p.ship.filter((x) => x.kat === 'Elektronik').forEach((x) => acc.push([p, x])));
+  const accP = acc.filter((r) => r[1].st === 'Menunggu acc');
+  const flt = S.pf || 'Menunggu PO', boleh = can('pur');
+  const isi = (p, list) => `<table class="sub"><thead><tr><th>Barang</th><th>Booth</th><th class="n">Jumlah</th></tr></thead><tbody>${list.map(([i, q]) => `<tr><td>${esc(i.n)}</td><td class="small">${esc(boothNama(p, i.b))}</td><td class="n">${q}</td></tr>`).join('')}</tbody></table>`;
+  const fItems = (p, f) => f.items.map((x) => [p.items.find((i) => i.id === x.id), x.q]).filter((r) => r[0]);
+  const rows = fp.filter((r) => r[1].st === flt).sort((a, b) => sisaHari(a[0]) - sisaHari(b[0]));
+  const fRow = ([p, f]) => { const it = fItems(p, f), open = S.px === f.no, d = sisaHari(p);
+    return `<tr class="row" data-a="px" data-n="${f.no}"><td><b>${f.no}</b>${f.po ? `<div class="small muted">${f.po}</div>` : ''}</td><td><b>${esc(p.nama)}</b><div class="small muted">${p.id} · opening ${hari(p.opening)}</div></td>
+      <td>${katB(f.kat)}</td><td class="n">${it.length} barang · ${it.reduce((a, r) => a + r[1], 0)} pcs <span class="muted">${open ? '▴' : '▾'}</span></td><td class="small">${esc(f.tgl || '—')}${f.butuh ? `<div><b>butuh ${hari(f.butuh)}</b></div>` : ''}</td>
+      <td>${pill(d < 0 ? 'Lewat' : 'H-' + d, d <= 7 ? 'no' : d <= 14 ? 'wait' : 'grey')}</td>
+      <td style="white-space:nowrap">${f.st === 'Menunggu PO' && boleh ? `<button class="btn p sm" data-a="po" data-n="${f.no}">Buat PO</button>` : pill(f.st, { 'Menunggu PO':'wait', 'PO dibuat':'info', 'Diterima':'ok' }[f.st])} <button class="btn sm" data-a="cetak" data-n="${f.no}" title="Cetak Material Request">🖨 Cetak</button></td></tr>
+      ${open ? `<tr class="xp"><td colspan="7">${f.cat ? `<div class="small" style="margin:4px 0 8px"><b>Catatan WRH:</b> ${esc(f.cat)}</div>` : ''}${isi(p, it)}</td></tr>` : ''}`; };
+  const aRow = ([p, x]) => { const it = katItems(p, 'Elektronik'), open = S.px === x.no;
+    return `<tr class="row" data-a="px" data-n="${x.no}"><td><b>${x.no}</b></td><td><b>${esc(p.nama)}</b><div class="small muted">${p.id} · opening ${hari(p.opening)}</div></td>
+      <td class="n">${it.length} barang · ${it.reduce((a, i) => a + i.q, 0)} pcs <span class="muted">${open ? '▴' : '▾'}</span></td>
+      <td>${x.st === 'Menunggu acc' && boleh ? `<button class="btn g sm" data-a="setuju" data-n="${x.no}">Setujui</button> <button class="btn d sm" data-a="tolak" data-n="${x.no}">Tolak</button>` : pill(x.st, { 'Menunggu acc':'wait', 'Disetujui':'info', 'Dikirim':'ok', 'Ditolak':'no' }[x.st])}</td></tr>
+      ${open ? `<tr class="xp"><td colspan="4">${isi(p, it.map((i) => [i, i.q]))}</td></tr>` : ''}`; };
+  const cnt = (s) => fp.filter((r) => r[1].st === s).length;
+  return `<div class="crumb">Pembelian · Pembelian (PUR)</div><div class="head"><div><h1>Pembelian (PUR)${S.role === 'pur' ? ' · ' + esc(ROLES.pur.n) : ''}</h1><p>PUR hanya melihat <b>MR</b> yang diajukan WRH dan <b>pengiriman Elektronik</b> yang perlu di-acc. Daftar kebutuhan, ceklis, dan data proyek lain tidak terbuka untuk PUR.</p></div></div>
+  ${S.role !== 'pur' ? `<div class="note i">Anda melihat menu ini sebagai ${esc(ROLES[S.role].p)}${boleh ? '' : ' (hanya lihat)'}.</div>` : ''}
+  <div class="grid g3" style="margin-bottom:16px">
+   <div class="kpi"><div class="t">MR menunggu PO</div><div class="v">${cnt('Menunggu PO')}</div><small>Perlu dibuatkan PO</small></div>
+   <div class="kpi"><div class="t">PO berjalan</div><div class="v">${cnt('PO dibuat')}</div><small>Menunggu barang datang di gudang Aldi</small></div>
+   <div class="kpi"><div class="t">Acc kirim Elektronik</div><div class="v" style="color:${accP.length ? '#D97706' : 'inherit'}">${accP.length}</div><small>Diajukan WRH</small></div></div>
+  <div class="card"><div class="ch"><div><h3>Acc kirim Elektronik</h3><p>WRH mengajukan pengiriman; barang Elektronik baru boleh keluar gudang setelah PUR setuju. Klik baris untuk lihat isinya.</p></div></div>
+   <div style="overflow-x:auto"><table><thead><tr><th>No</th><th>Proyek</th><th class="n">Isi</th><th>Aksi</th></tr></thead><tbody>
+   ${accP.length ? accP.map(aRow).join('') : '<tr><td colspan="4" class="muted">Tidak ada pengajuan yang menunggu.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h3>Material Request (MR)</h3><p>Barang yang tidak ada di stok gudang, diajukan WRH per kategori. Urut dari opening terdekat. Klik baris untuk lihat barangnya.</p></div></div>
+   <div class="tabs">${['Menunggu PO','PO dibuat','Diterima'].map((s) => `<span class="${s === flt ? 'on' : ''}" data-a="pf" data-v="${s}">${s} <b>${cnt(s)}</b></span>`).join('')}</div>
+   <div style="overflow-x:auto"><table><thead><tr><th>No MR</th><th>Proyek</th><th>Kategori</th><th class="n">Isi</th><th>Diajukan</th><th>Opening</th><th>Aksi</th></tr></thead><tbody>
+   ${rows.length ? rows.map(fRow).join('') : '<tr><td colspan="7" class="muted">Tidak ada MR.</td></tr>'}</tbody></table></div></div>
+  ${acc.some((r) => r[1].st !== 'Menunggu acc') ? `<div class="card"><div class="ch"><h3>Riwayat acc Elektronik</h3></div><div style="overflow-x:auto"><table><thead><tr><th>No</th><th>Proyek</th><th class="n">Isi</th><th>Status</th></tr></thead><tbody>${acc.filter((r) => r[1].st !== 'Menunggu acc').map(aRow).join('')}</tbody></table></div></div>` : ''}`;
+}
+
+/* ================= ANALISA & RENCANA STOK (PUR) ================= */
+function vPurData() {
+  const per = +(S.pp || 90), kf = S.pk || 'all', from = new Date(HTODAY - per * 864e5), mid = new Date(HTODAY - per / 2 * 864e5);
+  const kini = P.filter((p) => p.wrhDone).map((p) => ({ id:p.id, tgl:new Date(HTODAY - 2 * 864e5), lines:p.items.map((i) => ({ b:i.b, kat:i.kat, n:i.n, q:i.q, mr:Math.max(0, i.q - (i.stok || 0)) })) }));
+  const src = HIST.filter((h) => h.tgl >= from).concat(kini);
+  const agg = {};
+  src.forEach((h) => h.lines.forEach((l) => { if (kf !== 'all' && l.kat !== kf) return;
+    const a = agg[l.n] || (agg[l.n] = { n:l.n, kat:l.kat, q:0, mr:0, mrx:0, a1:0, a2:0, prj:new Set(), bt:new Set() });
+    a.q += l.q; a.mr += l.mr; if (l.mr) { a.mrx++; if (h.tgl < mid) a.a1 += l.mr; else a.a2 += l.mr; } a.prj.add(h.id); a.bt.add(l.b); }));
+  const all = Object.values(agg), bln = per / 30, nP = src.length;
+  const topMr = all.filter((a) => a.mr).sort((a, b) => b.mrx - a.mrx || b.mr - a.mr).slice(0, 12);
+  const topUse = all.slice().sort((a, b) => b.prj.size - a.prj.size || b.q - a.q).slice(0, 12);
+  const mxMr = Math.max(1, ...topMr.map((a) => a.mr)), mxU = Math.max(1, ...topUse.map((a) => a.prj.size));
+  // Tren dibandingkan per proyek (bukan total), supaya paruh periode yang proyeknya lebih banyak tidak selalu terlihat "naik"
+  const n1 = Math.max(1, src.filter((h) => h.tgl < mid).length), n2 = Math.max(1, src.filter((h) => h.tgl >= mid).length);
+  const tren = (a) => { const r1 = a.a1 / n1, r2 = a.a2 / n2; return r2 > r1 * 1.2 ? '<span style="color:#16A34A">▲ naik</span>' : r2 < r1 * 0.8 ? '<span style="color:#DC2626">▼ turun</span>' : '<span class="muted">● stabil</span>'; };
+  const saran = (a) => Math.ceil(a.mr / bln);
+  const rs = S.rs || (S.rs = {}), nRs = Object.keys(rs).length, boleh = can('pur');
+  const tb = (a) => boleh ? `<button class="btn sm ${rs[a.n] ? 'g' : ''}" data-a="rs" data-n="${esc(a.n)}" data-q="${saran(a)}">${rs[a.n] ? '✓ Direncanakan' : '+ Rencana stok'}</button>` : '';
+  const totMr = all.reduce((x, a) => x + a.mr, 0);
+  return `<div class="crumb">Pembelian · Analisa & Rencana Stok</div>
+  <div class="head"><div><h1>Analisa & Rencana Stok</h1><p>Barang apa yang paling sering harus dibeli lewat Material Request dan paling banyak dipakai di booth, supaya PUR bisa <b>menyetok lebih dulu</b> dan pembelian per proyek berkurang.</p></div></div>
+  <div class="note w">Angka di layar ini <b>data contoh</b> (${HIST.length} proyek fiktif 6 bulan terakhir + proyek di prototipe). Di sistem nyata diambil otomatis dari semua proyek dan Material Request yang tercatat.</div>
+  <div class="card" style="padding:12px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <span class="small muted">Periode</span><div class="seg">${[[30,'1 bulan'],[90,'3 bulan'],[180,'6 bulan']].map(([v, t]) => `<button class="${per === v ? 'y' : ''}" data-a="pp" data-v="${v}">${t}</button>`).join('')}</div>
+    <span class="small muted">Kategori</span><div class="seg">${[['all','Semua'],['Elektronik','Elektronik'],['Dekorasi','Dekorasi']].map(([v, t]) => `<button class="${kf === v ? 'y' : ''}" data-a="pk" data-v="${v}">${t}</button>`).join('')}</div>
+    ${boleh ? `<span style="margin-left:auto" class="small"><b>${nRs}</b> barang di rencana stok</span><button class="btn p sm" data-a="rsKirim" ${nRs ? '' : 'disabled'}>Buat pengajuan pembelian stok</button>` : ''}</div>
+  <div class="grid g4" style="margin:16px 0">
+    <div class="kpi"><div class="t">Proyek dalam periode</div><div class="v">${nP}</div><small>sudah dicek stok WRH</small></div>
+    <div class="kpi"><div class="t">Total dibeli lewat MR</div><div class="v">${totMr}</div><small>pcs · ${all.reduce((x, a) => x + a.mrx, 0)} baris MR</small></div>
+    <div class="kpi"><div class="t">Barang berbeda diminta</div><div class="v">${all.filter((a) => a.mr).length}</div><small>dari ${all.length} jenis barang terpakai</small></div>
+    <div class="kpi"><div class="t">Paling sering dibeli</div><div class="v" style="font-size:17px;line-height:1.3;margin-top:6px">${topMr[0] ? esc(topMr[0].n) : '—'}</div><small>${topMr[0] ? topMr[0].mr + ' pcs dalam ' + per / 30 + ' bulan' : ''}</small></div></div>
+  <div class="card"><div class="ch"><div><h3>Paling sering diminta lewat Material Request</h3><p>Barang yang tidak ada di stok gudang saat proyek berjalan. <b>Saran stok</b> = rata-rata pcs dibeli per bulan (dibulatkan ke atas). Tren membandingkan paruh kedua periode dengan paruh pertama.</p></div></div>
+   <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Barang</th><th>Kategori</th><th>Dibeli (pcs)</th><th class="n">Kali di-MR</th><th class="n">Proyek</th><th>Tren</th><th class="n">Saran stok / bln</th><th></th></tr></thead><tbody>
+   ${topMr.length ? topMr.map((a, x) => `<tr><td class="muted">${x + 1}</td><td><b>${esc(a.n)}</b></td><td>${katB(a.kat)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:110px"><i style="width:${Math.round(a.mr / mxMr * 100)}%"></i></div><b>${a.mr}</b></div></td>
+     <td class="n">${a.mrx}×</td><td class="n">${a.prj.size}</td><td class="small">${tren(a)}</td><td class="n"><b>${saran(a)}</b></td><td>${tb(a)}</td></tr>`).join('') : '<tr><td colspan="9" class="muted">Belum ada Material Request di periode ini.</td></tr>'}</tbody></table></div></div>
+  <div class="card"><div class="ch"><div><h3>Paling banyak dipakai di booth</h3><p>Dihitung dari kebutuhan semua proyek di periode ini, termasuk yang diambil dari stok gudang. Barang yang dipakai hampir di semua proyek layak selalu tersedia.</p></div></div>
+   <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Barang</th><th>Kategori</th><th>Dipakai di proyek</th><th class="n">Jenis booth</th><th class="n">Total pcs</th><th class="n">Dari MR</th></tr></thead><tbody>
+   ${topUse.map((a, x) => `<tr><td class="muted">${x + 1}</td><td><b>${esc(a.n)}</b></td><td>${katB(a.kat)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="width:110px"><i style="width:${Math.round(a.prj.size / mxU * 100)}%;background:#16A34A"></i></div><b>${a.prj.size}</b><span class="small muted">/ ${nP}</span></div></td>
+     <td class="n">${a.bt.size}</td><td class="n">${a.q}</td><td class="n">${a.q ? Math.round(a.mr / a.q * 100) + '%' : '—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function vTpl() {
+  const b = S.tplB || 'high';
+  const it = tplOf(b);
+  return `<div class="crumb">Admin · Template Barang</div><div class="head"><div><h1>Template Barang per Jenis Booth</h1><p>Dipakai saat PIC membuat proyek: kebutuhan tersusun otomatis. Sumber awal: spreadsheet <i>Checklist barang Opening Store</i>.</p></div>
+  <div class="r">${can('kepala') ? '<button class="btn" onclick="toast(\'Prototipe: ubah template oleh Kepala Tim/Admin\')">Ubah template</button>' : ''}</div></div>
+  <div class="note i">Thematic: <a href="${LINK_GAMBAR}" target="_blank">gambar kerja</a> · <a href="${LINK_CEKLIS}" target="_blank">ceklis Thematic</a>. Isi kedua folder belum terbaca oleh BA; item Dekorasi Thematic di bawah masih contoh.</div>
+  <div class="card"><div class="tabs">${Object.keys(BOOTH).map((k) => `<span class="${k === b ? 'on' : ''}" data-a="tplb" data-b="${k}">${BOOTH[k].n}</span>`).join('')}</div>
+  <table><thead><tr><th>Barang</th><th class="n">Jumlah ${BOOTH[b].per}</th></tr></thead><tbody>
+  ${KAT.map((k) => { const r = it.filter((x) => x.kat === k); return r.length ? `<tr class="grp"><td colspan="2">${katB(k)} <span class="muted" style="font-weight:500">${r.length} item</span></td></tr>` + r.map((x) => `<tr><td>${esc(x.n)}</td><td class="n">${x.q}</td></tr>`).join('') : ''; }).join('')}
+  </tbody></table></div>`;
+}
+
+/* ================= MONITORING SEMUA DIVISI (BOD, Super Admin, Kepala Tim) ================= */
+const TODAY = new Date('2026-12-07');
+const sisaHari = (p) => Math.round((new Date(p.opening) - TODAY) / 86400000);
+const DIV = [['pic','PIC Project','Rizky Pratama'], ['wrh','Gudang (WRH)','Aldi'], ['pur','Pembelian (PUR)','Sinta Maharani'], ['kepala','Project · acc Dekorasi','Andra Wijaya']];
+function divStat(p) {
+  const s = stepOf(p), n = p.items.length, ok = p.items.filter((i) => i.cek === 'ok').length, no = p.items.filter((i) => i.cek === 'no').length;
+  const pic = s === 0 ? ['Susun & kirim kebutuhan', 'wait'] : s === 4 ? (no ? ['Ceklis ' + ok + '/' + n + ' · ' + no + ' tidak sesuai', 'no'] : ['Ceklis ' + ok + '/' + n, 'info']) : s === 5 ? ['Serah terima', 'wait'] : s === 6 ? ['Selesai', 'ok'] : ['Menunggu divisi lain', 'grey'];
+  let wrh;
+  if (s === 0) wrh = ['Belum mulai', 'grey'];
+  else if (!p.wrhDone) wrh = ['Cek stok & MR', 'wait'];
+  else { const t = []; KAT.forEach((k) => { if (draftMR(p, k).length) t.push('Buat MR ' + k); }); p.fpbs.filter((f) => f.st === 'PO dibuat').forEach((f) => t.push('Terima ' + f.no)); p.ship.filter((x) => x.st === 'Disetujui').forEach((x) => t.push('Kirim ' + x.kat));
+    katAda(p).forEach((k) => { if (!shipOf(p, k) && katItems(p, k).every(siap)) t.push('Ajukan kirim ' + k); });
+    wrh = t.length ? [t.join(' · '), 'wait'] : katAda(p).every((k) => terkirim(p, k)) ? ['Selesai', 'ok'] : ['Menunggu barang / acc', 'grey']; }
+  const po = p.fpbs.filter((f) => f.st === 'Menunggu PO').length, accE = p.ship.filter((x) => x.st === 'Menunggu acc' && ACC[x.kat] === 'pur').length;
+  const pur = po || accE ? [[po ? po + ' MR menunggu PO' : '', accE ? 'Acc kirim Elektronik' : ''].filter(Boolean).join(' · '), 'wait'] : !p.wrhDone ? ['Belum ada MR', 'grey'] : [p.fpbs.length ? 'Selesai' : 'Tidak ada MR', 'ok'];
+  const accD = p.ship.filter((x) => x.st === 'Menunggu acc' && ACC[x.kat] === 'kepala').length;
+  const prj = accD ? ['Acc kirim Dekorasi', 'wait'] : (!katItems(p, 'Dekorasi').length || terkirim(p, 'Dekorasi')) ? ['Selesai', 'ok'] : ['Belum ada pengajuan', 'grey'];
+  return { pic, wrh, pur, kepala:prj };
+}
+function vMon() {
+  const aktif = P.filter((p) => stepOf(p) < 6);
+  const dekat = aktif.filter((p) => sisaHari(p) <= 7), tdk = P.reduce((a, p) => a + p.items.filter((i) => i.cek === 'no').length, 0);
+  const cell = (x) => `<span class="dv ${x[1]}">${esc(x[0])}</span>`;
+  const hb = (p) => { const d = sisaHari(p), done = stepOf(p) === 6; return pill(done ? 'Selesai' : d < 0 ? 'Lewat ' + (-d) + ' hr' : 'H-' + d, done ? 'ok' : d <= 3 ? 'no' : d <= 7 ? 'wait' : 'grey'); };
+  return `<div class="crumb">Project · Monitoring Semua Divisi</div>
+  <div class="head"><div><h1>Monitoring Semua Divisi</h1><p>Satu layar untuk ${S.role === 'bod' ? 'BOD (hanya lihat)' : S.role === 'admin' ? 'Super Admin' : 'Kepala Tim'}: posisi tiap proyek dan antrean tiap divisi yang terlibat.</p></div></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><div class="t">Proyek aktif</div><div class="v">${aktif.length}</div><small>dari ${P.length} proyek</small></div>
+    <div class="kpi"><div class="t">Opening ≤ 7 hari</div><div class="v" style="color:${dekat.length ? '#DC2626' : 'inherit'}">${dekat.length}</div><small>belum selesai</small></div>
+    <div class="kpi"><div class="t">MR belum PO</div><div class="v">${P.reduce((a, p) => a + p.fpbs.filter((f) => f.st === 'Menunggu PO').length, 0)}</div><small>di Pembelian</small></div>
+    <div class="kpi"><div class="t">Barang tidak sesuai</div><div class="v" style="color:${tdk ? '#DC2626' : 'inherit'}">${tdk}</div><small>dari ceklis pemasangan</small></div></div>
+  <div class="grid g4" style="margin-bottom:16px">${DIV.map(([r, nm, org]) => { const t = tugas(r);
+    return `<div class="card" style="margin:0"><div class="ch" style="padding:12px 14px"><div><h3 style="font-size:14px">${nm}</h3><p>${org}</p></div><div class="r">${pill(t.length ? t.length + ' antrean' : 'Kosong', t.length ? 'wait' : 'ok')}</div></div>
+      <div class="cb" style="padding:10px 14px">${t.length ? t.slice(0, 4).map(([p, m]) => `<div class="small" style="padding:4px 0;border-bottom:1px solid #F1F5F9;cursor:pointer" data-a="open" data-id="${p.id}"><b>${p.id}</b> · ${esc(m)}</div>`).join('') + (t.length > 4 ? `<div class="small muted" style="padding-top:4px">+${t.length - 4} lainnya</div>` : '') : '<div class="small muted">Tidak ada pekerjaan tertunda.</div>'}</div></div>`; }).join('')}</div>
+  <div class="card"><div class="ch"><h3>Posisi tiap proyek per divisi</h3><p>Kuning = sedang ditunggu di divisi itu · klik baris untuk buka detail</p></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>Proyek</th><th>Opening</th><th>Tahap</th>${DIV.map((d) => `<th>${d[1]}</th>`).join('')}</tr></thead><tbody>
+  ${P.slice().sort((a, b) => sisaHari(a) - sisaHari(b)).map((p) => { const d = divStat(p), s = stepOf(p);
+    return `<tr class="row" data-a="open" data-id="${p.id}"><td><b>${esc(p.nama)}</b><div class="small muted">${p.id} · ${esc(boothTxt(p))}</div></td>
+    <td>${hb(p)}<div class="small muted" style="margin-top:3px">${hari(p.opening)}</div></td>
+    <td>${dots(p)}<div class="small muted" style="margin-top:3px">${s < 6 ? STEPS[s][0] : 'Selesai'}</div></td>
+    ${DIV.map(([r]) => `<td>${cell(d[r])}</td>`).join('')}</tr>`; }).join('')}
+  </tbody></table></div></div>`;
+}
+
+/* ================= RENDER & AKSI ================= */function defTab(p) { const s = stepOf(p); return S.role === 'wrh' ? (s <= 2 ? 'stok' : 'kirim') : S.role === 'pur' ? (p.fpbs.some((f) => f.st === 'Menunggu PO') ? 'stok' : 'kirim') : S.role === 'kepala' ? (p.ship.some((x) => x.st === 'Menunggu acc') ? 'kirim' : ['butuh','stok','stok','kirim','cek','cek','cek'][s]) : ['butuh','stok','stok','kirim','cek','cek','cek'][s]; }
+function render() {
+  document.getElementById('meN').textContent = ROLES[S.role].n; document.getElementById('meP').textContent = ROLES[S.role].p;
+  if (!boleh(S.view) || (S.view === 'new' && !can('pic','kepala'))) { S.view = HOME[S.role]; S.pid = null; }
+  nav();
+  const v = { mon:vMon, list:vList, new:vNew, job:vJob, tugas:vTugas, gudang:vGudang, acc:vAcc, tpl:vTpl, pur:vPur, purdata:vPurData, mr:vMr }[S.view] || vList;
+  document.getElementById('main').innerHTML = v();
+}
+function findShip(no) { for (const p of P) { const x = p.ship.find((s) => s.no === no); if (x) return [p, x]; } return []; }
+function act(a, d) {
+  if (['nav','open','new'].includes(a)) document.body.classList.remove('menu');
+  const p = cur();
+  switch (a) {
+    case 'nav': S.view = d.v; S.pid = null; break;
+    case 'open': if (!boleh('job')) { S.view = HOME[S.role]; toast('Detail proyek tidak terbuka untuk ' + ROLES[S.role].p); break; }
+      if (S.role === 'wrh' && !P.find((x) => x.id === d.id).sent) { S.view = 'gudang'; toast('Daftar kebutuhan belum dikirim PIC'); break; } S.view = 'job'; S.pid = d.id; S.tab = defTab(cur()); S.fl = null; S.sf = 'all'; break;
+    case 'pf': S.pf = d.v; S.px = null; break;
+    case 'cetak': cetakMR(d.n); return;
+    case 'flreset': S.fl = { b:'all', k:'all', q:'' }; S.sf = 'all'; break;
+    case 'bulk': { const f = fl(), q = f.q.trim().toLowerCase(), sf = S.sf || 'all';
+      const rows = flItems(p, sf === 'belum' ? (i) => i.stok == null : sf === 'beli' ? (i) => i.stok != null && i.stok < i.q : sf === 'stok' ? (i) => i.stok != null && i.stok >= i.q : null);
+      rows.forEach((i) => { i.stok = d.v === 'ada' ? i.q : 0; }); toast(rows.length + ' barang ditandai ' + (d.v === 'ada' ? 'ada di stok' : 'tidak ada (harus dibeli)')); break; }
+    case 'pp': S.pp = +d.v; break;
+    case 'pk': S.pk = d.v; break;
+    case 'rs': { S.rs = S.rs || {}; if (S.rs[d.n]) delete S.rs[d.n]; else S.rs[d.n] = +d.q; break; }
+    case 'rsKirim': { const k = Object.keys(S.rs || {}); if (!k.length) return; toast('Pengajuan pembelian stok dibuat: ' + k.length + ' barang · ' + k.reduce((a, n) => a + S.rs[n], 0) + ' pcs (prototipe)'); S.rs = {}; break; }
+    case 'px': S.px = S.px === d.n ? null : d.n; break;
+    case 'tab': S.tab = d.t; break;
+    case 'sf': S.sf = d.v; break;
+    case 'cf': S.cf = d.v; break;
+    case 'ckpick': S.ckB[p.id] = d.b; if (d.b !== 'all') S.ckTutup[p.id + d.b] = false; break;
+    case 'ckb': S.ckTutup[p.id + d.b] = !S.ckTutup[p.id + d.b]; break;
+    case 'stk': { const i = p.items.find((x) => x.id === d.i); i.stok = d.v === 'ada' ? i.q : d.v === 'tidak' ? 0 : (i.q > 1 ? Math.max(1, Math.floor(i.q / 2)) : 0);
+      if (d.v === 'sebagian' && i.q === 1) { i.stok = null; return toast('Butuh 1 saja: pilih Ada atau Tidak ada'); } break; }
+    case 'semuaAda': p.items.forEach((i) => { if (i.stok == null) i.stok = i.q; }); toast('Barang yang belum ditentukan ditandai ada di stok'); break;
+    case 'tplb': S.tplB = d.b; break;
+    case 'new': S.view = 'new'; S.form = { nama:'', store:'', opening:'2027-01-20', gambar:'', booths:{ server:1 } }; break;
+    case 'bq': { keepForm(); const b = S.form.booths; b[d.b] = Math.max(0, Math.min(d.b === 'server' ? 1 : 30, (b[d.b] || 0) + +d.d)); break; }
+    case 'create': { keepForm(); const f = S.form; if (!f.nama.trim() || !f.store.trim()) return toast('Isi nama proyek dan store dulu');
+      const np = proj({ id:'PRJ-24' + (16 + P.length), nama:f.nama.trim(), store:f.store.trim(), brand:'Selfie Time', opening:f.opening, gambar:f.gambar.trim(), booths:Object.assign({}, f.booths) });
+      P.unshift(np); hist(np, 'Proyek dibuat, ' + np.items.length + ' baris kebutuhan disusun dari template'); S.view = 'job'; S.pid = np.id; S.tab = 'butuh'; toast('Proyek dibuat · cek daftar kebutuhan lalu kirim ke WRH'); break; }
+    case 'pbq': { const b = d.b, old = p.booths[b] || 0, nw = Math.max(0, Math.min(b === 'server' ? 1 : 30, old + +d.d)); if (nw === old) return;
+      if (!old) { tplOf(b).forEach((t) => p.items.push({ id:'i' + (++seq), b, kat:t.kat, n:t.n, q:t.q * nw, stok:null, datang:0, cek:null, cat:'' })); }
+      else if (!nw) { p.items = p.items.filter((i) => i.b !== b); }
+      else { p.items.forEach((i) => { if (i.b === b) i.q = Math.max(1, Math.round(i.q * nw / old)); }); }
+      p.booths[b] = nw; if (!nw) delete p.booths[b];
+      hist(p, 'Data booth diubah: ' + BOOTH[b].n + ' ' + old + ' → ' + nw);
+      toast(!old ? BOOTH[b].n + ' ditambahkan · ' + tplOf(b).length + ' barang dari template' : !nw ? BOOTH[b].n + ' dihapus beserta barangnya' : 'Jumlah barang ' + BOOTH[b].n + ' disesuaikan'); break; }
+    case 'del': p.items = p.items.filter((i) => i.id !== d.i); break;
+    case 'add': { const n = document.getElementById('addN').value.trim(), k = document.getElementById('addK').value, ab = document.getElementById('addB').value, q = +document.getElementById('addQ').value || 1;
+      if (!n) { S.add = { k, q, b:ab }; return toast('Isi nama barang'); }
+      p.items.push({ id:'i' + (++seq), b:ab, kat:k, n, q, stok:null, datang:0, cek:null, cat:'' }); S.add = { k, b:ab }; toast('Ditambahkan ke ' + boothNama(p, ab)); break; }
+    case 'send': if (!p.gambar) return toast('Isi link gambar kerja dulu'); if (!p.items.length) return toast('Daftar kebutuhan masih kosong');
+      p.sent = true; p.sentAt = now(); hist(p, 'Daftar kebutuhan (' + p.items.length + ' baris) dikirim ke WRH (Aldi)'); toast('Terkirim ke WRH · Aldi mendapat notifikasi'); break;
+    case 'auto': p.items.forEach((i) => { if (i.stok == null) i.stok = Math.min(i.q, stokGudang(i.n)); }); toast('Terisi dari stok gudang · cek lagi sebelum ajukan'); break;
+    case 'wrhsave': { if (p.items.some((i) => i.stok == null)) return toast('Masih ada barang yang belum dicek');
+      p.wrhDone = true; const n = draftMR(p).length;
+      hist(p, 'Cek stok selesai. ' + (n ? n + ' barang harus dibeli, menunggu Material Request' : 'Semua dari stok'));
+      if (n) { S.view = 'mr'; S.pid = null; toast('Cek stok tersimpan · buat Material Request untuk ' + n + ' barang'); } else toast('Semua barang tersedia di stok'); break; }
+    case 'mrKirim': { const pp = P.find((x) => x.id === d.p), it = draftMR(pp, d.k); if (!it.length) return;
+      const tg = document.getElementById('mrb-' + d.p + d.k), ct = document.getElementById('mrc-' + d.p + d.k);
+      const no = 'MR-0' + (++fpbSeq); pp.fpbs.push({ no, kat:d.k, items:it.map((i) => ({ id:i.id, q:kurangQ(i) })), st:'Menunggu PO', tgl:now().split(',')[0], butuh:tg ? tg.value : butuhDef(pp), cat:ct ? ct.value.trim() : '' });
+      hist(pp, no + ' (' + d.k + ', ' + it.length + ' barang) dikirim ke PUR'); toast(no + ' terkirim ke PUR'); break; }
+    case 'mrf': S.mrf = d.v; break;
+    case 'po': { let pp, f; P.forEach((q) => { const x = q.fpbs.find((y) => y.no === d.n); if (x) { pp = q; f = x; } }); if (!f) return;
+      f.st = 'PO dibuat'; f.po = 'PO-2026-' + (1200 + (++poSeq)); hist(pp, f.po + ' dibuat untuk ' + f.no); toast(f.po + ' dibuat · WRH menunggu barang datang'); break; }
+    case 'terima': { let p, f; P.forEach((q) => { const x = q.fpbs.find((y) => y.no === d.n); if (x) { p = q; f = x; } }); if (!f) return; f.st = 'Diterima'; f.items.forEach((x) => { p.items.find((i) => i.id === x.id).datang += x.q; }); hist(p, 'Barang ' + f.no + ' diterima di gudang Aldi'); toast('Barang diterima di gudang'); break; }
+    case 'ajukan': { const no = 'SJ-0' + (++sjSeq); p.ship.push({ no, kat:d.k, st:'Menunggu acc', tgl:now().split(',')[0] }); hist(p, 'Pengiriman ' + d.k + ' diajukan, menunggu acc ' + ACCN[ACC[d.k]]); toast('Diajukan · menunggu acc ' + ACCN[ACC[d.k]]); break; }
+    case 'setuju': { const [pp, x] = findShip(d.n); x.st = 'Disetujui'; x.acc = ROLES[S.role].n; hist(pp, 'Pengiriman ' + x.kat + ' disetujui'); toast('Disetujui · WRH bisa mengirim'); break; }
+    case 'tolak': { const [pp, x] = findShip(d.n); const r = prompt('Alasan ditolak?', 'Jadwal kirim bentrok, ajukan ulang besok'); if (r === null) return; x.st = 'Ditolak'; x.alasan = r; hist(pp, 'Pengiriman ' + x.kat + ' ditolak: ' + r); toast('Ditolak · WRH perlu mengajukan ulang'); break; }
+    case 'kirim': { const [pp, x] = findShip(d.n); x.st = 'Dikirim'; x.tgl = now().split(',')[0]; hist(pp, x.no + ' dikirim (' + x.kat + '), masuk Jadwal Pengiriman Kanban'); toast(x.no + ' dikirim · otomatis masuk Jadwal Pengiriman'); break; }
+    case 'cek': { const i = p.items.find((x) => x.id === d.i); i.cek = d.v; if (d.v === 'ok') i.cat = ''; break; }
+    case 'selesai': if (p.items.some((i) => i.cek === 'no')) return toast('Masih ada barang tidak sesuai'); p.done = true; hist(p, 'Ceklis pemasangan lengkap, serah terima'); toast('Serah terima selesai'); break;
+    default: return;
+  }
+  render();
+}
+function keepForm() { if (S.view !== 'new') return; const g = (id) => document.getElementById(id).value; Object.assign(S.form, { nama:g('fNama'), store:g('fStore'), opening:g('fOpen'), gambar:g('fGambar') }); }
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el) act(el.dataset.a, el.dataset); });
+// Filter tabel: dropdown booth/kategori & kotak cari nama barang (fokus dikembalikan setelah render)
+document.addEventListener('input', (e) => { if (e.target.id !== 'flq') return; fl().q = e.target.value; const pos = e.target.selectionStart; render();
+  const n = document.getElementById('flq'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
+document.addEventListener('change', (e) => {
+  if (e.target.dataset.fl) { fl()[e.target.dataset.fl] = e.target.value; render(); return; }
+  const t = e.target, p = cur(); if (!t.dataset.f || !p) return;
+  if (t.dataset.f === 'gambar') { p.gambar = t.value.trim(); render(); return; }
+  const i = p.items.find((x) => x.id === t.dataset.i); if (!i) return;
+  if (t.dataset.f === 'q') i.q = Math.max(1, +t.value || 1);
+  if (t.dataset.f === 'stok') { const v = +t.value || 0; i.stok = Math.max(1, Math.min(i.q - 1, v)); if (v >= i.q) toast('Kalau semua ada, pilih "Ada"'); else if (v < 1) toast('Kalau tidak ada sama sekali, pilih "Tidak ada"'); }
+  if (t.dataset.f === 'cat') { i.cat = t.value; return; }
+  if (t.dataset.f === 'foto') { i.foto = (i.foto || 0) + 1; toast('Foto bukti tersimpan'); }
+  render();
+});
+document.getElementById('role').onchange = (e) => { S.role = e.target.value; if (S.view === 'job' && boleh('job')) S.tab = defTab(cur()); else { S.view = HOME[S.role]; S.pid = null; } render(); };
+let poSeq = 20;
+render();
+</script>
+</body>
+</html>
